@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Griffbrett-Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, sachlich, wie eine gute Griffbrett-Tafel in einer Gitarrenschule
+   IDEA: die gedruckte Griffbrett-Tabelle – nur lebendig: umschaltbar, anklickbar, hörbar
+   PICTURE: das Palisander-Griffbrett selbst, breit, mit Bundstäbchen und Einlagen
+   COLOUR and TYPE: Palisander-Braun, Elfenbein, Signalrot für den Grundton, Petrol für den Charakterton; Barlow Condensed + Barlow
+   LAYOUT: Bedienleiste, darunter das Griffbrett; darunter Tonleiter-Steckbrief und Modus-Vergleich */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#14110e);--ink:light-dark(#1f1a15,#ede7df);--mut:light-dark(#6b6157,#a59b90);--card:light-dark(#ffffff,#1e1a16);--line:light-dark(#ddd6cc,#352e27);--root:#e4572e;--char:#1f9e8f;--gold:#f2b134;--acc:light-dark(#b8401f,#ff7a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
+.wrapc{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,4vw,44px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px;text-wrap:balance}
+h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 10px}
+.sub{color:var(--mut);margin:0 0 18px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;margin-bottom:12px}
+.grp{display:flex;flex-direction:column;gap:4px}
+.lb{font-size:13px;color:var(--mut);font-weight:600}
+select,button{font:inherit;font-size:16px;color:var(--ink)}
+select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{min-height:44px;padding:0 14px;border:0;background:none;cursor:pointer;border-inline-end:1px solid var(--line)}
+.seg button:last-child{border-inline-end:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg small{font-size:12px;opacity:.7;margin-left:4px}
+#fam .seg button[aria-pressed=true]{background:#2f6fd6;color:#fff}
+#fam[hidden]{display:none}#fam .seg{flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-weight:600}
+.btn.on{background:var(--root);border-color:var(--root);color:#fff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--root)}
+.rng{display:flex;align-items:center;gap:8px;min-height:44px}
+.rng input{width:120px;accent-color:var(--root)}
+.rng output{font-variant-numeric:tabular-nums;width:2ch;text-align:right}
+#wrap{overflow-x:auto;border-radius:12px;background:light-dark(#e7e1d8,#0d0b09);padding:8px 0}
+#wrap svg{display:block}
+#wrap svg [data-m]{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+.info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{display:flex;flex-direction:column;align-items:center;min-width:52px;padding:6px 8px;border-radius:8px;border:1px solid var(--line)}
+.chip b{font-size:17px}.chip span{font-size:13px;color:var(--mut)}
+.chip.r{background:var(--root);border-color:var(--root);color:#fff}.chip.r span{color:#ffe3d8}
+.chip.c{background:var(--char);border-color:var(--char);color:#fff}.chip.c span{color:#d5f3ef}
+.kv{margin:6px 0;font-size:15px}.kv b{font-weight:600}
+.rel{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rel button{font-size:14px;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
+.rel button.cur{border-color:var(--root);color:var(--acc);font-weight:600}
+.desc{margin:12px 0 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#f3eee7,#26211c)}
+tr.cur td{background:light-dark(#fdebe4,#3a2119)}
+td.d{color:var(--acc);font-weight:700}
+.dec td,.dec th{white-space:normal;text-align:left}.dec{min-width:560px}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+@media(max-width:820px){.info{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.rng input{width:90px}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrapc">
+  <h1>Griffbrett-Atlas</h1>
+  <p class="sub">Tonleitern und Modi auf Gitarre und Bass. Töne anklicken zum Anhören, Bordun einschalten, um die Klangfarbe eines Modus zu hören.</p>
+  <div class="ctl">
+    <div class="grp"><span class="lb">Instrument</span><div class="seg" id="inst"><button data-v="git">Gitarre</button><button data-v="bass4">Bass 4</button><button data-v="bass5">Bass 5</button></div></div>
+    <label class="grp"><span class="lb">Grundton</span><select id="root"></select></label>
+    <label class="grp"><span class="lb">Tonleiter</span><select id="scale"></select></label>
+    <div class="grp"><span class="lb">Beschriftung</span><div class="seg" id="lab"><button data-v="n">Töne</button><button data-v="i">Intervalle</button><button data-v="x">Punkte</button></div></div>
+    <div class="grp"><span class="lb">Aufbau (bei Modi)</span><div class="seg" id="build"><button data-v="full">Ganze Tonleiter</button><button data-v="pent">Pentatonik + 2</button><button data-v="only">Nur Pentatonik</button></div></div>
+    <label class="grp"><span class="lb">Bünde</span><select id="frets"><option>12</option><option>15</option><option>22</option></select></label>
+  </div>
+  <div class="ctl">
+    <label class="chk"><input type="checkbox" id="chord"> Akkordtöne (1-3-5-7) markieren</label>
+    <label class="chk"><input type="checkbox" id="char"> Charakterton markieren</label>
+    <div class="grp"><span class="lb">Lage hervorheben (Bund von – bis)</span>
+      <div class="rng"><input type="range" id="from" min="0" value="0" aria-label="von Bund"><output id="fo">0</output><input type="range" id="to" min="0" aria-label="bis Bund"><output id="tout">15</output></div></div>
+    <button class="btn" id="play">▶ Tonleiter</button>
+    <button class="btn" id="drone">Bordun aus</button>
+  </div>
+  <div class="ctl" id="fam" hidden>
+    <div class="grp"><span class="lb">Moll-Pentatonik + 2 Töne</span><div class="seg"><button data-s="aeo">Äolisch <small>+2 +♭6</small></button><button data-s="dor">Dorisch <small>+2 +6</small></button><button data-s="phr">Phrygisch <small>+♭2 +♭6</small></button></div></div>
+    <div class="grp"><span class="lb">Dur-Pentatonik + 2 Töne</span><div class="seg"><button data-s="ion">Ionisch <small>+4 +7</small></button><button data-s="mix">Mixolydisch <small>+4 +♭7</small></button><button data-s="lyd">Lydisch <small>+♯4 +7</small></button></div></div>
+  </div>
+  <div id="wrap"><svg id="fb" role="img" aria-label="Griffbrett mit Tonleitertönen"></svg></div>
+  <div class="legend"><span><i style="background:var(--root)"></i>Grundton</span><span><i style="background:var(--char)"></i>Charakterton</span><span><i style="background:#efe6d6;box-shadow:inset 0 0 0 3px var(--gold)"></i>Akkordton</span><span><i style="background:#efe6d6"></i>Tonleiterton</span><span><i style="background:#2f6fd6"></i>Zusatzton zur Pentatonik</span><span>Oben die höchste Saite, wie in der Tabulatur</span></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrapc info">
+  <div class="card" id="steck"></div>
+  <div class="card">
+    <h2>Sieben Modi auf demselben Grundton</h2>
+    <p style="margin:0 0 10px;color:var(--mut);font-size:15px">Gleicher Grundton, jeweils andere Töne. Rot markiert ist, was vom Dur abweicht. Zeile anklicken zum Auswählen.</p>
+    <div class="scroll"><table><thead><tr><th>Modus</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>Töne von</th></tr></thead><tbody id="modes"></tbody></table></div>
+    <p class="note">Notennamen in deutscher Schreibweise (H = B♮, B = B♭). Die Klangbeispiele sind ein einfacher Synthesizer, keine echte Gitarre.</p>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrapc"><div class="card">
+  <h2>Wann welcher Modus?</h2>
+  <p style="margin:0 0 12px">1. Das Zentrum finden: Welcher Akkord klingt nach „zu Hause“? Meist ist es der erste oder letzte. 2. Ist dieser Akkord Dur oder Moll? 3. In den übrigen Akkorden nach dem Ton suchen, der die Modi unterscheidet.</p>
+  <div class="scroll"><table class="dec"><thead><tr><th>Zentrum</th><th>Typischer Begleitakkord</th><th>Beispiel</th><th>Unterscheidender Ton</th><th>Modus</th></tr></thead><tbody id="dec"></tbody></table></div>
+  <p class="note">Faustregeln, keine Gesetze. Sind die Akkorde mehrdeutig (z. B. nur Am – G), entscheidet die Melodie des Liedes. Im Zweifel ist die passende Pentatonik sicher, weil sie die strittigen Töne weglässt. In Liedern mit vielen Akkorden und klarer Tonart (die meisten Pop- und Worship-Lieder) brauchst du keinen Moduswechsel pro Akkord: Die Tonleiter der Tonart deckt alles ab, außer bei Akkorden, die nicht dazugehören.</p>
+</div></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const LET=['C','D','E','F','G','A','H'],NAT=[0,2,4,5,7,9,11],MAJ=[0,2,4,5,7,9,11];
+const ROOTS=[['C',0,0],['Cis',0,1],['Des',1,-1],['D',1,0],['Es',2,-1],['E',2,0],['F',3,0],['Fis',3,1],['Ges',4,-1],['G',4,0],['As',5,-1],['A',5,0],['B',6,-1],['H',6,0]];
+const INST={git:{midi:[40,45,50,55,59,64],label:['E','A','D','G','H','e'],gap:34},bass4:{midi:[28,33,38,43],label:['E','A','D','G'],gap:42},bass5:{midi:[23,28,33,38,43],label:['H','E','A','D','G'],gap:40}};
+const SC=[
+ {id:'ion',g:'Kirchentonarten (Modi)',m:0,pb:'pma',add:['4','7'],w:'Dur-Zentrum, dazu Dur-Akkorde auf der IV. und V. Stufe (z. B. D – G – A). Die V. Stufe enthält die große 7.',name:'Ionisch (Dur)',deg:['1','2','3','4','5','6','7'],ch:[],t:'Die gewöhnliche Durtonleiter. Sie ist der Bezugspunkt: Jeder andere Modus lässt sich als Dur oder Moll mit einem veränderten Ton beschreiben.'},
+ {id:'dor',g:'Kirchentonarten (Modi)',m:1,pb:'pmi',add:['2','6'],w:'Moll-Zentrum, dazu ein Dur-Akkord auf der IV. Stufe oder Moll auf der II. (z. B. Am – D oder Am – Hm). Diese Akkorde enthalten die große 6.',name:'Dorisch',deg:['1','2','b3','4','5','6','b7'],ch:['6'],t:'Moll mit großer Sexte. Klingt heller und weniger traurig als natürliches Moll. Typisch über einem Moll-Akkord, der mit einem Dur-Akkord auf der 4. Stufe wechselt (z. B. Am – D). Häufig in Funk, Soul, Jazz („So What“) und Folk.'},
+ {id:'phr',g:'Kirchentonarten (Modi)',m:2,pb:'pmi',add:['b2','b6'],w:'Moll-Zentrum, dazu ein Dur-Akkord einen Halbton darüber (z. B. Am – B, also B♭-Dur).',name:'Phrygisch',deg:['1','b2','b3','4','5','b6','b7'],ch:['b2'],t:'Moll mit kleiner Sekunde. Dunkel, „spanisch“ gefärbt. Flamenco (dort meist mit Dur-Terz) und Metal.'},
+ {id:'lyd',g:'Kirchentonarten (Modi)',m:3,pb:'pma',add:['#4','7'],w:'Dur-Zentrum, dazu ein Dur-Akkord auf der II. Stufe (z. B. D – E). E-Dur enthält Gis, die übermäßige 4 von D.',name:'Lydisch',deg:['1','2','3','#4','5','6','7'],ch:['#4'],t:'Dur mit übermäßiger Quarte. Schwebend, offen, oft in Filmmusik. Typisch über einem Dur-Akkord, der mit dem Dur-Akkord einen Ganzton darüber wechselt (z. B. F – G in C-Dur, mit F als Zentrum).'},
+ {id:'mix',g:'Kirchentonarten (Modi)',m:4,pb:'pma',add:['4','b7'],w:'Dur-Zentrum, dazu ein Dur-Akkord einen Ganzton darunter (♭VII, z. B. D – C – G) oder Moll auf der V. Stufe (D – Am). Oder einfach ein Dominantseptakkord als Zentrum (A7, Blues).',name:'Mixolydisch',deg:['1','2','3','4','5','6','b7'],ch:['b7'],t:'Dur mit kleiner Septime. Das ist der Klang des Dominantseptakkords (z. B. A7). Typisch im Blues, Rock, Folk und in Liedern mit ♭VII-Akkord, z. B. D – C – G mit D als Zentrum. Im Pop- und Worship-Kontext häufig über der V. Stufe.'},
+ {id:'aeo',g:'Kirchentonarten (Modi)',m:5,pb:'pmi',add:['2','b6'],w:'Moll-Zentrum, dazu ein Dur-Akkord auf der ♭VI. Stufe oder Moll auf der IV. (z. B. Am – F – G oder Am – Dm). Diese Akkorde enthalten die kleine 6.',name:'Äolisch (natürliches Moll)',deg:['1','2','b3','4','5','b6','b7'],ch:['b6'],t:'Das natürliche Moll: dieselben Töne wie die parallele Durtonleiter, aber vom 6. Ton aus gespielt (A-Moll = Töne von C-Dur). Die kleine Sexte unterscheidet es vom Dorischen. Typisch für Moll-Lieder wie Am – F – C – G.'},
+ {id:'lok',g:'Kirchentonarten (Modi)',m:6,w:'Als Zentrum selten. Praktisch über einem einzelnen m7♭5-Akkord (z. B. Hm7♭5 in A-Moll).',name:'Lokrisch',deg:['1','b2','b3','4','b5','b6','b7'],ch:['b5'],t:'Mit verminderter Quinte. Der Grundakkord ist halbvermindert (m7♭5) und daher instabil. Als Tonart selten, aber nützlich über m7♭5-Akkorden (z. B. II. Stufe in Moll).'},
+ {id:'pmi',g:'Pentatonik & Blues',name:'Moll-Pentatonik',deg:['1','b3','4','5','b7'],ch:[],t:'Fünf Töne, keine Halbtonschritte. Entspricht natürlichem Moll ohne 2 und ♭6 (und Dorisch ohne 2 und 6). Darum passt sie über fast alle Akkorde einer Molltonart. Im Blues und Rock auch über Dur.'},
+ {id:'pma',g:'Pentatonik & Blues',name:'Dur-Pentatonik',deg:['1','2','3','5','6'],ch:[],t:'Dur ohne 4 und 7. Mit 4 und ♭7 ergänzt wird daraus Mixolydisch, mit 4 und 7 ergänzt Dur. Erste Wahl für Lieder in Dur.'},
+ {id:'blu',g:'Pentatonik & Blues',name:'Blues-Tonleiter',deg:['1','b3','4','b5','5','b7'],ch:['b5'],t:'Moll-Pentatonik plus verminderte Quinte („Blue Note“). Die ♭5 wird meist nur durchlaufen oder angebendet, nicht lange gehalten.'},
+ {id:'hmo',g:'Weitere Molltonleitern',w:'Moll-Zentrum mit Dur-Dominante (z. B. Am – E7). Meist nur über dem Dominantakkord, sonst äolisch.',name:'Harmonisch Moll',deg:['1','2','b3','4','5','b6','7'],ch:['7'],t:'Natürliches Moll mit großer Septime (Leitton). Das ergibt den Dur-Dominantakkord in Moll (E7 in A-Moll) und den typischen übermäßigen Sekundschritt ♭6 – 7.'},
+ {id:'mmo',g:'Weitere Molltonleitern',name:'Melodisch Moll (Jazz-Moll)',deg:['1','2','b3','4','5','6','7'],ch:['6','7'],t:'Moll mit großer Sexte und großer Septime, aufwärts wie abwärts (Jazz-Gebrauch). Oder anders gesagt: Dur mit kleiner Terz.'}
+];
+const MODES=SC.filter(s=>s.m!=null);
+const CHN={'0,4,7,11':'maj7','0,4,7,10':'7','0,3,7,10':'m7','0,3,6,10':'m7♭5','0,3,7,11':'m(maj7)','0,4,6,11':'maj7♯11','0,4,7':'','0,3,7':'m'};
+let S={inst:'git',root:11,scale:'pmi',lab:'n',build:'full',chord:false,char:true,from:0,to:15,frets:15};
+try{Object.assign(S,JSON.parse(localStorage.getItem('griffbrett')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('griffbrett',JSON.stringify(S))}catch(e){}};
+const num=d=>parseInt(d.replace(/[b#]/g,''));
+const alt=d=>(d.match(/#/g)||[]).length-(d.match(/b/g)||[]).length;
+const pretty=d=>d.replace(/b/g,'♭').replace(/#/g,'♯');
+function nm(l,a){const b=LET[l];if(l==6){if(a==-1)return 'B';if(a==-2)return 'Heses'}if(a>0)return b+'is'.repeat(a);if(a<0)return(l==2||l==5)?b+'s'+'es'.repeat(-a-1):b+'es'.repeat(-a);return b}
+function notes(l,pc,degs){return degs.map(d=>{const n=num(d),L=(l+n-1)%7,p=(pc+MAJ[n-1]+alt(d)+120)%12,a=((p-NAT[L])+18)%12-6;return{deg:d,l:L,pc:p,a,name:nm(L,a),semi:(MAJ[n-1]+alt(d)+12)%12}})}
+const rootOf=i=>{const r=ROOTS[i];return{l:r[1],pc:(NAT[r[1]]+r[2]+12)%12,name:r[0]}};
+const cur=()=>SC.find(s=>s.id==S.scale)||SC[0];
+function chordDegs(degs){return[1,3,5,7].map(n=>{const c=degs.filter(d=>num(d)==n);return c.find(d=>d==String(n))||c[0]}).filter(Boolean)}
+// Controls
+$('#root').innerHTML=ROOTS.map((r,i)=>`<option value="${i}">${r[0]}</option>`).join('');
+let og='';const groups=[...new Set(SC.map(s=>s.g))];
+$('#scale').innerHTML=groups.map(g=>`<optgroup label="${g}">`+SC.filter(s=>s.g==g).map(s=>`<option value="${s.id}">${s.name}</option>`).join('')+'</optgroup>').join('');
+function segs(){for(const id of['inst','lab','build'])for(const b of document.querySelectorAll('#'+id+' button'))b.setAttribute('aria-pressed',b.dataset.v==S[id]);
+ $('#fam').hidden=S.build=='full';for(const b of document.querySelectorAll('#fam button'))b.setAttribute('aria-pressed',b.dataset.s==S.scale)}
+function sync(){$('#root').value=S.root;$('#scale').value=S.scale;$('#frets').value=S.frets;$('#chord').checked=S.chord;$('#char').checked=S.char;
+ S.to=Math.min(S.to,S.frets);S.from=Math.min(S.from,S.to);
+ for(const id of['from','to']){$('#'+id).max=S.frets;$('#'+id).value=S[id]}$('#fo').textContent=S.from;$('#tout').textContent=S.to;segs()}
+function render(){sync();draw();info();save()}
+// Fretboard
+function draw(){
+ const inst=INST[S.inst],N=+S.frets,wrap=$('#wrap'),svg=$('#fb');
+ const W=Math.max(wrap.clientWidth,74+N*42),str=inst.midi.slice().reverse(),lbl=inst.label.slice().reverse(),gap=inst.gap,top=26,n=str.length;
+ const H=top+(n-1)*gap+50,nut=70,right=W-16,tot=N+.4;
+ const real=f=>(1-Math.pow(2,-f/12))/(1-Math.pow(2,-tot/12)),fx=f=>nut+(right-nut)*(.5*f/tot+.5*real(f));
+ const r=rootOf(S.root),sc=cur(),ns=notes(r.l,r.pc,sc.deg),map={};ns.forEach(x=>map[x.pc]=x);
+ const cd=chordDegs(sc.deg),bot=top+(n-1)*gap;
+ let o=`<rect x="${nut}" y="${top-13}" width="${right-nut}" height="${bot-top+26}" rx="3" fill="#3a2416"/><rect x="${nut}" y="${top-13}" width="${right-nut}" height="${(bot-top+26)/2}" fill="#fff" opacity=".04"/>`;
+ const cy=(top+bot)/2;
+ for(let f=1;f<=N;f++){const m=(fx(f-1)+fx(f))/2;if([3,5,7,9,15,17,19,21].includes(f))o+=`<circle cx="${m}" cy="${cy}" r="5" fill="#d9cbb0" opacity=".5"/>`;if(f==12||f==24)o+=`<circle cx="${m}" cy="${top+(bot-top)*.25}" r="5" fill="#d9cbb0" opacity=".5"/><circle cx="${m}" cy="${top+(bot-top)*.75}" r="5" fill="#d9cbb0" opacity=".5"/>`}
+ for(let f=1;f<=N;f++)o+=`<line x1="${fx(f)}" x2="${fx(f)}" y1="${top-13}" y2="${bot+13}" stroke="#bdb5a8" stroke-width="2.2"/><text x="${(fx(f-1)+fx(f))/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="currentColor" opacity="${[3,5,7,9,12,15,17,19,21].includes(f)?.85:.4}">${f}</text>`;
+ o+=`<rect x="${nut-5}" y="${top-14}" width="7" height="${bot-top+28}" rx="1.5" fill="#efe4cc"/>`;
+ str.forEach((m,i)=>{const y=top+i*gap,sw=S.inst=='git'?.9+i*.38:1.6+i*.55;o+=`<line x1="${nut-36}" x2="${right}" y1="${y}" y2="${y}" stroke="#cfc4b2" stroke-width="${sw}"/><text x="10" y="${y+5}" font-size="14" font-weight="600" fill="currentColor">${lbl[i]}</text>`});
+ const rad=Math.min(13,gap/2-2);
+ str.forEach((m,i)=>{const y=top+i*gap;for(let f=0;f<=N;f++){const x=f?(fx(f-1)+fx(f))/2:nut-22,info=map[(m+f)%12];if(!info)continue;
+  const isAdd=sc.add&&sc.add.includes(info.deg);if(isAdd&&S.build=='only')continue;
+  const isA=isAdd&&S.build=='pent';
+  const inside=f>=S.from&&f<=S.to,isR=info.deg=='1',isC=S.char&&sc.ch.includes(info.deg),isK=S.chord&&cd.includes(info.deg)&&!isR;
+  const fill=isR?'#e4572e':isA?'#2f6fd6':isC?'#1f9e8f':'#efe6d6',tc=isR||isC||isA?'#fff':'#2a1d14';
+  const t=S.lab=='n'?info.name:S.lab=='i'?pretty(info.deg):'',fs=t.length>3?9.5:t.length>2?10.5:12;
+  o+=`<g data-m="${m+f}" opacity="${inside?1:.16}"><circle cx="${x}" cy="${y}" r="${rad}" fill="${fill}" ${isK?`stroke="#f2b134" stroke-width="3"`:`stroke="#000" stroke-opacity=".25" stroke-width="1"`}/>${t?`<text x="${x}" y="${y+fs*.36}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${tc}" pointer-events="none">${t}</text>`:''}</g>`}});
+ svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.color='var(--ink)';svg.innerHTML=o}
+// Steckbrief + Modus-Tabelle
+function info(){
+ const r=rootOf(S.root),sc=cur(),ns=notes(r.l,r.pc,sc.deg),cd=chordDegs(sc.deg),cn=cd.map(d=>ns.find(x=>x.deg==d));
+ const key=cn.map(x=>x.semi).join(','),chName=CHN[key];
+ let h=`<h2>${r.name} ${sc.name}</h2><div class="kv"><b>Formel:</b> ${sc.deg.map(pretty).join(' – ')}</div>`;
+ h+=`<div class="chips">${ns.map(x=>`<div class="chip ${x.deg=='1'?'r':sc.ch.includes(x.deg)?'c':''}"><b>${x.name}</b><span>${pretty(x.deg)}</span></div>`).join('')}</div>`;
+ if(chName!=null)h+=`<div class="kv"><b>Grundakkord:</b> ${r.name}${chName} (${cn.map(x=>x.name).join(' – ')})</div>`;
+ if(sc.ch.length)h+=`<div class="kv"><b>Charakterton:</b> ${sc.ch.map(d=>ns.find(x=>x.deg==d).name+' ('+pretty(d)+')').join(', ')}</div>`;
+ if(sc.m!=null){const p=ns[(7-sc.m)%7],pn=notes(p.l,p.pc,MODES[0].deg);
+  h+=`<div class="kv"><b>Gleiche Töne wie ${p.name}-Dur.</b> Dieselben sieben Töne, von jedem Ton aus gespielt:</div><div class="rel">${MODES.map((M,k)=>{const ri=ROOTS.findIndex(R=>R[1]==pn[k].l&&R[2]==pn[k].a);return`<button data-ri="${ri}" data-s="${M.id}" class="${M.id==sc.id?'cur':''}" ${ri<0?'disabled':''}>${pn[k].name} ${M.name.split(' ')[0]}</button>`}).join('')}</div>`}
+ if(sc.add){const pbS=SC.find(x=>x.id==sc.pb),ad=sc.add.map(d=>ns.find(x=>x.deg==d));
+  h+=`<div class="kv"><b>Aufbau:</b> ${r.name}-${pbS.name} + <span style="color:#2f6fd6;font-weight:700">${ad.map(x=>x.name+' ('+pretty(x.deg)+')').join(' + ')}</span></div>`}
+ else if(sc.m==6)h+=`<div class="kv"><b>Aufbau:</b> lässt sich nicht als Pentatonik + 2 darstellen, weil die reine Quinte fehlt.</div>`;
+ if(sc.w)h+=`<div class="kv"><b>Wann:</b> ${sc.w}</div>`;
+ if(sc.id=='pmi'){const x=ns[1];h+=`<div class="kv"><b>Gleiche Töne wie</b> ${x.name}-Dur-Pentatonik.</div>`}
+ if(sc.id=='pma'){const x=ns[4];h+=`<div class="kv"><b>Gleiche Töne wie</b> ${x.name}-Moll-Pentatonik.</div>`}
+ h+=`<p class="desc">${sc.t}</p>`;$('#steck').innerHTML=h;
+ $('#modes').innerHTML=MODES.map((M,k)=>{const nn=notes(r.l,r.pc,M.deg),p=nn[(7-k)%7];return`<tr data-s="${M.id}" class="${M.id==sc.id?'cur':''}"><td>${M.name.replace(' (natürliches Moll)',' (Moll)')}</td>${M.deg.map(d=>`<td class="${/[b#]/.test(d)?'d':''}">${pretty(d)}<br><span style="font-size:12px;color:var(--mut);font-weight:400">${nn[M.deg.indexOf(d)].name}</span></td>`).join('')}<td>${p.name}-Dur</td></tr>`}).join('')}
+// Audio
+let AC,dr=null;
+function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();return AC}
+const fq=m=>440*Math.pow(2,(m-69)/12);
+function pluck(m,t,d=1.4){const a=ac();t=t||a.currentTime;const g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(6000,fq(m)*10),t);lp.frequency.exponentialRampToValueAtTime(Math.max(250,fq(m)*2),t+d);
+ const o1=a.createOscillator(),o2=a.createOscillator();o1.type='sawtooth';o2.type='triangle';o1.frequency.value=o2.frequency.value=fq(m);o1.connect(lp);o2.connect(lp);lp.connect(g);g.connect(a.destination);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+d);for(const o of[o1,o2]){o.start(t);o.stop(t+d+.05)}}
+function rootMidi(){const lo=INST[S.inst].midi[0];return lo+((rootOf(S.root).pc-lo%12)+12)%12}
+function playScale(){try{const a=ac(),r=rootMidi(),sc=cur(),dg=S.build=='only'&&sc.add?sc.deg.filter(d=>!sc.add.includes(d)):sc.deg,s=notes(0,0,dg).map(x=>x.semi).sort((x,y)=>x-y),up=[...s,12],seq=[...up,...up.slice(0,-1).reverse()];seq.forEach((v,i)=>pluck(r+v,a.currentTime+.05+i*.3,1))}catch(e){}}
+function droneOff(){if(dr){const a=ac(),t=a.currentTime;dr.g.gain.cancelScheduledValues(t);dr.g.gain.setTargetAtTime(0,t,.15);const os=dr.os;setTimeout(()=>os.forEach(o=>{try{o.stop()}catch(e){}}),800);dr=null}}
+function droneOn(){droneOff();try{const a=ac(),r=rootMidi(),g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=650;lp.connect(g);g.connect(a.destination);g.gain.setValueAtTime(0,a.currentTime);g.gain.setTargetAtTime(.06,a.currentTime,.3);
+ const iv=cur().deg.includes('5')?[0,7,12]:[0,12];const os=iv.map(v=>{const o=a.createOscillator();o.type='sawtooth';o.frequency.value=fq(r+v);o.connect(lp);o.start();return o});dr={g,os}}catch(e){}}
+function droneBtn(){$('#drone').textContent=dr?'Bordun an':'Bordun aus';$('#drone').classList.toggle('on',!!dr)}
+// Events
+for(const id of['inst','lab','build'])$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[id]=b.dataset.v;if(id=='build'&&S.build!='full'&&!cur().add)S.scale=cur().id=='pma'?'ion':'aeo';render();if(dr&&id=='inst'){droneOn();droneBtn()}});
+$('#root').addEventListener('change',e=>{S.root=+e.target.value;render();if(dr){droneOn();droneBtn()}});
+$('#scale').addEventListener('change',e=>{S.scale=e.target.value;render();if(dr){droneOn();droneBtn()}});
+$('#frets').addEventListener('change',e=>{const old=S.frets;S.frets=+e.target.value;if(S.to==old)S.to=S.frets;render()});
+$('#chord').addEventListener('change',e=>{S.chord=e.target.checked;render()});
+$('#char').addEventListener('change',e=>{S.char=e.target.checked;render()});
+$('#from').addEventListener('input',e=>{S.from=Math.min(+e.target.value,S.to);render()});
+$('#to').addEventListener('input',e=>{S.to=Math.max(+e.target.value,S.from);render()});
+$('#fb').addEventListener('click',e=>{const g=e.target.closest('[data-m]');if(g)try{pluck(+g.dataset.m)}catch(x){}});
+$('#fam').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;S.scale=b.dataset.s;render();if(dr){droneOn();droneBtn()}});
+$('#play').addEventListener('click',playScale);
+$('#drone').addEventListener('click',()=>{dr?droneOff():droneOn();droneBtn()});
+$('#modes').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;S.scale=tr.dataset.s;render();if(dr){droneOn();droneBtn()}});
+$('#steck').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;S.scale=b.dataset.s;S.root=+b.dataset.ri;render();if(dr){droneOn();droneBtn()}});
+const DEC=[['Dur','IV und V in Dur','D – G – A','Cis (7) im A-Akkord','ion',3],['Dur','♭VII in Dur, v in Moll','D – C – G, D – Am','C (♭7)','mix',3],['Dur','II in Dur','D – E','Gis (♯4) im E-Akkord','lyd',3],
+ ['Moll','♭VI in Dur, iv in Moll','Am – F – G, Am – Dm','F (♭6)','aeo',11],['Moll','IV in Dur, ii in Moll','Am – D, Am – Hm','Fis (6)','dor',11],['Moll','♭II in Dur','Am – B (B♭)','B (♭2)','phr',11],['Moll','V in Dur (Dominante)','Am – E7','Gis (7), nur über E7','hmo',11]];
+$('#dec').innerHTML=DEC.map(d=>`<tr data-s="${d[4]}" data-ri="${d[5]}"><td>${d[0]}</td><td>${d[1]}</td><td>${d[2]}</td><td>${d[3]}</td><td><b>${SC.find(s=>s.id==d[4]).name}</b></td></tr>`).join('');
+$('#dec').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;S.scale=tr.dataset.s;S.root=+tr.dataset.ri;render();if(dr){droneOn();droneBtn()}window.scrollTo({top:0,behavior:'smooth'})});
+const ro=new ResizeObserver(()=>draw());ro.observe($('#wrap'));
+render();
+}
+</script>
+<script>/* Rücksprung zur Übersicht, nur wenn die Seite im Web liegt (z. B. GitHub Pages) */(function(){if(!/^https?:$/.test(location.protocol)||/claude/.test(location.hostname))return;var a=document.createElement('a');a.href='./';a.textContent='‹ Übersicht';a.title='Zur Musik-Werkstatt';a.setAttribute('style','position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:50;padding:8px 14px;border-radius:999px;background:rgba(20,25,30,.82);color:#fff;font:600 14px system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)');document.body.appendChild(a)})();</script>
+</body>
+</html>
