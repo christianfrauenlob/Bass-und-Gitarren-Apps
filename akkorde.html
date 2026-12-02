@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akkord-Werkstatt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Gleiche Bildsprache wie der Griffbrett-Atlas: Palisander, Elfenbein, Signalrot für den Grundton.
+   Oben: Griffe der ersten Lage, nach Wirkung sortiert. Unten: berechnete Griffe auf den hohen Saiten. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#14110e);--ink:light-dark(#1f1a15,#ede7df);--mut:light-dark(#6b6157,#a59b90);--card:light-dark(#ffffff,#1e1a16);--line:light-dark(#ddd6cc,#352e27);
+  --root:#e4572e;--t3:#2f6fd6;--t7:#8a4fc4;--ext:#1f9e8f;--gold:#f2b134;--acc:light-dark(#b8401f,#ff7a52);--wood:#3a2416;--ivory:#efe6d6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
+.wrapc{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,4vw,44px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px}
+h2{font:700 30px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+h3{font:700 22px/1.15 "Barlow Condensed",sans-serif;margin:0}
+.sub{color:var(--mut);margin:0 0 16px;max-width:72ch}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;margin:0 0 14px}
+.grp{display:flex;flex-direction:column;gap:4px}
+.lb{font-size:13px;color:var(--mut);font-weight:600}
+select,button{font:inherit;font-size:16px;color:var(--ink)}
+select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{min-height:42px;padding:0 13px;border:0;background:none;cursor:pointer;border-inline-end:1px solid var(--line)}
+.seg button:last-child{border-inline-end:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.tab{min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer;font-weight:600}
+.tab[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.gintro{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:10px;padding:12px 16px;margin:0 0 14px}
+.gintro p{margin:4px 0 0;color:var(--mut)}
+.types{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0;font-size:14.5px}
+.types b{font-weight:600;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.cc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:6px}
+.cc.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.cc .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.cc .nm{font:700 24px/1 "Barlow Condensed",sans-serif}
+.cc .fr{font:500 13px ui-monospace,Menlo,Consolas,monospace;color:var(--mut)}
+.cc svg{display:block;margin:0 auto;cursor:pointer}
+.cc .tn{font-size:13.5px;color:var(--mut);text-align:center}
+.cc .tx{font-size:14px;margin:0}
+.cc .bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.sb{min-height:34px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer;font-size:13.5px;font-weight:600}
+.sb:hover{border-color:var(--acc);color:var(--acc)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+#neckwrap{overflow-x:auto;border-radius:12px;background:light-dark(#e7e1d8,#0d0b09);padding:6px 0;margin:0 0 14px}
+#neck{display:block}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0 0 16px}
+.why div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14.5px}
+.why b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:19px}
+.empty{color:var(--mut);padding:12px 0}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrapc">
+  <h1>Akkord-Werkstatt</h1>
+  <p class="sub">Erweiterte Akkorde greifen lernen: zuerst in der ersten Lage, sortiert nach dem, was sie bewirken. Darunter die Griffe auf den hohen Saiten weiter oben am Hals. Griffbild antippen zum Anhören.</p>
+  <div class="ctl">
+    <div class="grp"><span class="lb">Beschriftung in den Punkten</span><div class="seg" id="lab"><button data-v="i">Intervalle</button><button data-v="n">Töne</button><button data-v="f">Finger</button></div></div>
+  </div>
+  <div class="legend"><span><i style="background:var(--root)"></i>Grundton</span><span><i style="background:var(--t3)"></i>Terz (bzw. sus-Ton)</span><span><i style="background:var(--ivory);box-shadow:inset 0 0 0 1px #0004"></i>Quinte</span><span><i style="background:var(--t7)"></i>Septime</span><span><i style="background:var(--ext)"></i>Farbton (6, 9, 11, 13, alteriert)</span><span>○ leer anschlagen · × nicht anschlagen</span></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrapc">
+  <h2>1 · Erste Lage: Was ein Akkord bewirkt</h2>
+  <p class="sub">Jede Gruppe beschreibt eine Richtung. „Vergleichen“ spielt erst den einfachen Dreiklang, dann die Erweiterung. „→ …“ spielt die typische Auflösung.</p>
+  <div class="tabs" id="gtabs"></div>
+  <div class="ctl"><div class="grp"><span class="lb">Grundton</span><div class="seg" id="rf"></div></div></div>
+  <div class="gintro" id="gintro"></div>
+  <div class="grid" id="lib"></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrapc"><hr class="sep"></div></div>
+
+<div class="band" style="padding-top:0"><div class="wrapc">
+  <h2>2 · Versteckte Griffe: hohe Saiten, höhere Lagen</h2>
+  <p class="sub">Kleine Griffe auf drei oder vier benachbarten Saiten, berechnet für jeden Grundton. Jeder Akkordton kommt genau einmal vor, die Griffe reichen über höchstens vier Bünde.</p>
+  <div class="why">
+    <div><b>Platz im Klang</b>Neben Bass und Klavier klingen hohe, schlanke Griffe klarer als volle sechssaitige Akkorde. Ideal als zweite Gitarre in der Band.</div>
+    <div><b>Ohne Sprünge</b>Eine ganze Akkordfolge lässt sich in einer Lage spielen: Zum nächsten Akkord bewegt sich meist nur ein Finger um ein, zwei Bünde.</div>
+    <div><b>Melodieton oben</b>Jeder Griff zeigt, welcher Ton oben liegt. So wählst du den Griff, dessen oberster Ton zur Melodie passt.</div>
+  </div>
+  <div class="ctl">
+    <label class="grp"><span class="lb">Grundton</span><select id="h_root"></select></label>
+    <label class="grp"><span class="lb">Akkord</span><select id="h_type"></select></label>
+    <div class="grp"><span class="lb">Saiten</span><div class="seg" id="h_set"></div></div>
+    <label class="grp"><span class="lb">Bis Bund</span><select id="h_max"><option>12</option><option selected>15</option></select></label>
+  </div>
+  <div id="neckwrap"><svg id="neck" role="img" aria-label="Akkordtöne auf den gewählten Saiten über den ganzen Hals"></svg></div>
+  <div class="grid" id="hid"></div>
+  <p class="note">Notennamen in deutscher Schreibweise (H = B♮, B = B♭). Die Klänge sind ein einfacher Synthesizer. Die Fingersätze der ersten Lage sind Vorschläge; bei den berechneten Griffen findest du den bequemsten Fingersatz am besten selbst.</p>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const STR=[40,45,50,55,59,64], SNAME=['E','A','D','G','H','e'];
+const LET=['C','D','E','F','G','A','H'],NAT=[0,2,4,5,7,9,11];
+const ROOTS=[['C',0,0],['Cis',0,1],['Des',1,-1],['D',1,0],['Dis',1,1],['Es',2,-1],['E',2,0],['F',3,0],['Fis',3,1],['Ges',4,-1],['G',4,0],['As',5,-1],['A',5,0],['B',6,-1],['H',6,0]];
+function nm(l,a){const b=LET[l];if(l==6){if(a==-1)return 'B';if(a==-2)return 'Heses';if(a>0)return 'H'+'is'.repeat(a);return 'H'}if(a>0)return b+'is'.repeat(a);if(a<0)return(l==2||l==5)?b+'s'+'es'.repeat(-a-1):b+'es'.repeat(-a);return b}
+const rootIdx=n=>ROOTS.findIndex(r=>r[0]==n);
+// Akkordtypen: [Halbtöne, Stufe, Beschriftung, Rolle]  Rolle: r=Grundton, 3=Terz, 5=Quinte, 7=Septime, x=Farbton
+const T={
+ '':{n:'Dur',iv:[[0,1,'1','r'],[4,3,'3','3'],[7,5,'5','5']]},
+ 'm':{n:'Moll',iv:[[0,1,'1','r'],[3,3,'♭3','3'],[7,5,'5','5']]},
+ '6':{n:'6',iv:[[0,1,'1','r'],[4,3,'3','3'],[7,5,'5','5'],[9,6,'6','x']]},
+ 'maj7':{n:'maj7',iv:[[0,1,'1','r'],[4,3,'3','3'],[7,5,'5','5'],[11,7,'7','7']]},
+ 'add9':{n:'add9',iv:[[0,1,'1','r'],[4,3,'3','3'],[7,5,'5','5'],[2,2,'9','x']]},
+ '6/9':{n:'6/9',iv:[[0,1,'1','r'],[4,3,'3','3'],[7,5,'5','5'],[9,6,'6','x'],[2,2,'9','x']]},
+ '7':{n:'7',iv:[[0,1,'1','r'],[4,3,'3','3'],[7,5,'5','5'],[10,7,'♭7','7']]},
+ '9':{n:'9',iv:[[0,1,'1','r'],[4,3,'3','3'],[7,5,'5','5'],[10,7,'♭7','7'],[2,2,'9','x']]},
+ '13':{n:'13',iv:[[0,1,'1','r'],[4,3,'3','3'],[7,5,'5','5'],[10,7,'♭7','7'],[9,6,'13','x'],[2,2,'9','x']]},
+ '7♭9':{n:'7♭9',iv:[[0,1,'1','r'],[4,3,'3','3'],[7,5,'5','5'],[10,7,'♭7','7'],[1,2,'♭9','x']]},
+ '7sus4':{n:'7sus4',iv:[[0,1,'1','r'],[5,4,'4','3'],[7,5,'5','5'],[10,7,'♭7','7']]},
+ 'sus2':{n:'sus2',iv:[[0,1,'1','r'],[2,2,'2','3'],[7,5,'5','5']]},
+ 'sus4':{n:'sus4',iv:[[0,1,'1','r'],[5,4,'4','3'],[7,5,'5','5']]},
+ 'm7':{n:'m7',iv:[[0,1,'1','r'],[3,3,'♭3','3'],[7,5,'5','5'],[10,7,'♭7','7']]},
+ 'm6':{n:'m6',iv:[[0,1,'1','r'],[3,3,'♭3','3'],[7,5,'5','5'],[9,6,'6','x']]},
+ 'm9':{n:'m9',iv:[[0,1,'1','r'],[3,3,'♭3','3'],[7,5,'5','5'],[10,7,'♭7','7'],[2,2,'9','x']]},
+ 'madd9':{n:'m(add9)',iv:[[0,1,'1','r'],[3,3,'♭3','3'],[7,5,'5','5'],[2,2,'9','x']]},
+ 'm7♭5':{n:'m7♭5',iv:[[0,1,'1','r'],[3,3,'♭3','3'],[6,5,'♭5','5'],[10,7,'♭7','7']]},
+ 'dim':{n:'vermindert',iv:[[0,1,'1','r'],[3,3,'♭3','3'],[6,5,'♭5','5']]},
+ 'dim7':{n:'°7',iv:[[0,1,'1','r'],[3,3,'♭3','3'],[6,5,'♭5','5'],[9,7,'°7','7']]},
+ 'aug':{n:'+',iv:[[0,1,'1','r'],[4,3,'3','3'],[8,5,'♯5','5']]}
+};
+// Pflichttöne je Typ (müssen im Griff vorkommen)
+const NEED={'6':[9],'maj7':[11],'add9':[2],'6/9':[9,2],'7':[10],'9':[10,2],'13':[10,9],'7♭9':[10,1],'7sus4':[10,5],'sus2':[2],'sus4':[5],
+  'm7':[10],'m6':[9],'m9':[10,2],'madd9':[2],'m7♭5':[6,10],'dim7':[6,9],'aug':[8],'':[4],'m':[3]};
+const SYM=t=>t==='dim7'?'°7':t==='aug'?'+':t==='madd9'?'m(add9)':t==='dim'?'°':t;
+// ---------- Teil 1: Bibliothek erste Lage ----------
+// f: Bünde E-A-D-G-H-e (x = nicht anschlagen), fi: Finger (- = keiner, T = Daumen), to: typische Auflösung, b: Basston bei Slash-Akkorden
+const GROUPS=[
+ {id:'ruhe',n:'Ankommen mit Glanz',k:'Tonika-Farben',
+  d:'Stabile Akkorde, auf denen man stehen bleiben oder enden kann. Sie ersetzen den schlichten Dur-Akkord, ohne die Richtung zu ändern.',
+  t:[['maj7','weich, verträumt, Jazz und Ballade'],['6','nostalgisch, Swing, Weihnachtslied'],['add9','offen und modern, typisch für Lobpreis und Pop'],['6/9','schwebend-edel, schöner Schlussakkord']]},
+ {id:'zug',n:'Weiterdrängen',k:'Dominant-Familie',
+  d:'Terz und kleine Septime bilden einen Tritonus. Diese Spannung will sich auflösen, meist eine Quarte höher (G7 → C, D7 → G, A7 → D).',
+  t:[['7','klassische Spannung, Blues'],['9','weicher, jazzig'],['13','groß und rund, Soul und Swing'],['7♭9','dramatisch, führt gern nach Moll'],['7sus4','Spannung mit Aufschub: erst sus4, dann 7']]},
+ {id:'moll',n:'Moll mit Farbe',k:'Moll-Erweiterungen',
+  d:'Moll muss nicht schwer klingen. Septime und None machen es weich und offen, die große Sexte macht es dunkel-elegant.',
+  t:[['m7','entspannt, weich, Soul und Pop'],['m6','dunkel-elegant, Tango und Swing; als Moll-Subdominante (C → Cm6 → G)'],['m9 / m(add9)','melancholisch-schwebend']]},
+ {id:'sus',n:'Schweben',k:'sus-Akkorde',
+  d:'Ohne Terz ist offen, ob Dur oder Moll. sus4 klingt wie ein Vorhalt und will zurück zur Terz, sus2 bleibt luftig stehen.',
+  t:[['sus4','Vorhalt: Dsus4 → D'],['sus2','luftig, offen, gut zum Ausklingen']]},
+ {id:'weg',n:'Verbinden',k:'Durchgangsakkorde',
+  d:'Akkorde für den Weg zwischen zwei Zielen: verminderte und übermäßige Akkorde ziehen in kleinen Schritten weiter, Slash-Akkorde machen aus Akkordwechseln eine Basslinie.',
+  t:[['°7','zieht einen Halbton nach oben'],['m7♭5','II. Stufe in Moll (Hm7♭5 → E7 → Am)'],['+','übermäßig: Zwischenschritt, z. B. C → C+ → F'],['Slash','Basston nach dem Schrägstrich: G → G/H → C']]}
+];
+const LIB=[
+ // Ankommen mit Glanz
+ {g:'ruhe',r:'C',t:'maj7',f:'x32000',fi:'-32---',to:null,x:'Aus C-Dur wird Cmaj7, indem der Zeigefinger die H-Saite freigibt.'},
+ {g:'ruhe',r:'C',t:'6',f:'x32210',fi:'-4231-',to:null,x:'C-Dur plus A auf der G-Saite.'},
+ {g:'ruhe',r:'C',t:'add9',f:'x32030',fi:'-21-3-',to:null,x:'Klingt wie C mit hellem D obendrauf.'},
+ {g:'ruhe',r:'C',t:'6/9',f:'x32233',fi:'-21134',to:null,x:'Schöner Schlussakkord; ohne Septime, daher nicht kitschig.'},
+ {g:'ruhe',r:'G',t:'maj7',f:'320002',fi:'21---3',to:null,x:'Das Fis oben macht G weich.'},
+ {g:'ruhe',r:'G',t:'6',f:'320000',fi:'21----',to:null,x:'G-Dur mit leerer hoher E-Saite.'},
+ {g:'ruhe',r:'G',t:'add9',f:'3x0203',fi:'2--1-3',to:null,x:'Die A-Saite mit dem Mittelfinger abdämpfen.'},
+ {g:'ruhe',r:'D',t:'maj7',f:'xx0222',fi:'---111',to:null,x:'Kleiner Barré mit dem Zeigefinger im 2. Bund.'},
+ {g:'ruhe',r:'D',t:'6',f:'xx0202',fi:'---1-2',to:null},
+ {g:'ruhe',r:'A',t:'maj7',f:'x02120',fi:'--213-',to:null},
+ {g:'ruhe',r:'A',t:'6',f:'x02222',fi:'--1111',to:null,x:'Zeigefinger als Barré über vier Saiten.'},
+ {g:'ruhe',r:'A',t:'add9',f:'x02420',fi:'--142-',to:null,x:'Kleiner Finger im 4. Bund, etwas Dehnung.'},
+ {g:'ruhe',r:'E',t:'maj7',f:'021100',fi:'-312--',to:null},
+ {g:'ruhe',r:'E',t:'6',f:'022120',fi:'-2314-',to:null,x:'E-Dur plus kleiner Finger auf der H-Saite.'},
+ {g:'ruhe',r:'F',t:'maj7',f:'xx3210',fi:'--321-',to:null,x:'Der leichte Ersatz für das F-Barré.'},
+ // Weiterdrängen
+ {g:'zug',r:'G',t:'7',f:'320001',fi:'32---1',to:'C'},
+ {g:'zug',r:'C',t:'7',f:'x32310',fi:'-3241-',to:'F'},
+ {g:'zug',r:'D',t:'7',f:'xx0212',fi:'---213',to:'G'},
+ {g:'zug',r:'A',t:'7',f:'x02020',fi:'--2-3-',to:'D'},
+ {g:'zug',r:'E',t:'7',f:'020100',fi:'-2-1--',to:'Am'},
+ {g:'zug',r:'H',t:'7',f:'x21202',fi:'-213-4',to:'Em',x:'Der Dominantseptakkord zu E-Moll.'},
+ {g:'zug',r:'E',t:'9',f:'020102',fi:'-2-1-3',to:'A'},
+ {g:'zug',r:'C',t:'9',f:'x3233x',fi:'-2134-',to:'F',x:'Verschiebbar: zwei Bünde höher wird D9 daraus.'},
+ {g:'zug',r:'A',t:'13',f:'x02022',fi:'--1-23',to:'D',x:'Ohne None; das Fis oben ist die 13.'},
+ {g:'zug',r:'E',t:'7♭9',f:'020101',fi:'-3-1-2',to:'Am',x:'Das F oben reibt am E: typischer Klang vor Moll.'},
+ {g:'zug',r:'E',t:'7sus4',f:'020200',fi:'-2-3--',to:'E7 → A'},
+ {g:'zug',r:'A',t:'7sus4',f:'x02030',fi:'--2-3-',to:'A7 → D'},
+ {g:'zug',r:'D',t:'7sus4',f:'xx0213',fi:'---213',to:'D7 → G'},
+ // Moll mit Farbe
+ {g:'moll',r:'A',t:'m7',f:'x02010',fi:'--2-1-',to:null,x:'Am ohne Ringfinger.'},
+ {g:'moll',r:'E',t:'m7',f:'020000',fi:'-2----',to:null,x:'Em ohne Ringfinger.'},
+ {g:'moll',r:'D',t:'m7',f:'xx0211',fi:'---211',to:'G7'},
+ {g:'moll',r:'A',t:'m6',f:'x02212',fi:'--2314',to:null},
+ {g:'moll',r:'E',t:'m6',f:'022020',fi:'-23-4-',to:null,x:'Em plus kleiner Finger auf der H-Saite.'},
+ {g:'moll',r:'D',t:'m6',f:'xx0201',fi:'---2-1',to:null},
+ {g:'moll',r:'C',t:'m6',f:'x31213',fi:'-31214',to:'G',x:'Moll-Subdominante: C → Cm6 → G. Ohne C im Bass klingt der Griff wie F7.'},
+ {g:'moll',r:'A',t:'madd9',f:'x02410',fi:'--241-',to:null,x:'Das H im 4. Bund reibt am C: melancholisch.'},
+ {g:'moll',r:'E',t:'m9',f:'022032',fi:'-12-43',to:null},
+ // Schweben
+ {g:'sus',r:'D',t:'sus4',f:'xx0233',fi:'---134',to:'D'},
+ {g:'sus',r:'D',t:'sus2',f:'xx0230',fi:'---13-',to:'D'},
+ {g:'sus',r:'A',t:'sus4',f:'x02230',fi:'--123-',to:'A'},
+ {g:'sus',r:'A',t:'sus2',f:'x02200',fi:'--12--',to:'A'},
+ {g:'sus',r:'E',t:'sus4',f:'022200',fi:'-234--',to:'E'},
+ {g:'sus',r:'G',t:'sus4',f:'330013',fi:'23--14',to:'G'},
+ {g:'sus',r:'C',t:'sus2',f:'x30033',fi:'-1--34',to:'C'},
+ // Verbinden
+ {g:'weg',r:'D',t:'dim7',f:'xx0101',fi:'---1-2',to:'Em',x:'Dieselben Töne wie F°7, As°7 und H°7: Jeder Ton kann Grundton sein.'},
+ {g:'weg',r:'Dis',t:'dim7',f:'xx1212',fi:'--1324',to:'Em',x:'Verschiebbar: drei Bünde höher ergeben dieselben Töne.'},
+ {g:'weg',r:'H',t:'m7♭5',f:'x2323x',fi:'-1324-',to:'E7 → Am'},
+ {g:'weg',r:'C',t:'aug',f:'x3211x',fi:'-3211-',to:'F',x:'Das Gis zieht zum A von F-Dur.'},
+ {g:'weg',r:'G',t:'',b:'H',f:'x20003',fi:'-1---3',to:'C',x:'G mit H im Bass: Basslinie G – H – C.'},
+ {g:'weg',r:'C',t:'',b:'G',f:'332010',fi:'432-1-',to:'G',x:'C mit G im Bass, z. B. vor D7.'},
+ {g:'weg',r:'D',t:'',b:'Fis',f:'200232',fi:'T--132',to:'G',x:'Fis mit dem Daumen über den Hals greifen oder den Zeigefinger nehmen.'},
+ {g:'weg',r:'C',t:'',b:'E',f:'032010',fi:'-32-1-',to:'F',x:'Basslinie C – C/E – F.'},
+ {g:'weg',r:'A',t:'m7',b:'G',f:'3x2210',fi:'4-231-',to:'D/Fis',x:'Absteigender Bass: Am – Am/G – D/Fis.'}
+];
+// Einfache Dreiklänge zum Vergleichen und Auflösen
+const BASIC={C:'x32010',D:'xx0232',E:'022100',F:'xx3211',G:'320003',A:'x02220',H:'x24442',Dis:'xx1343',Cm:'x3101x',Dm:'xx0231',Em:'022000',Am:'x02210',Hm:'x24432',
+  E7:'020100',A7:'x02020',D7:'xx0212',G7:'320001','D/Fis':'200232'};
+const ROLECOL={r:'#e4572e','3':'#2f6fd6','5':'#efe6d6','7':'#8a4fc4',x:'#1f9e8f'};
+const parseF=f=>[...f].map(c=>c==='x'?null:+c);
+function info(root,type,semi){const ri=rootIdx(root),R=ROOTS[ri],rp=(NAT[R[1]]+R[2]+12)%12;const iv=T[type].iv.find(v=>v[0]==semi);if(!iv)return null;
+  const l=(R[1]+iv[1]-1)%7,pc=(rp+semi)%12,a=((pc-NAT[l])+18)%12-6;return{lab:iv[2],role:iv[3],name:nm(l,a)}}
+const rootPc=n=>{const R=ROOTS[rootIdx(n)];return(NAT[R[1]]+R[2]+12)%12};
+// Prüfung: jeder klingende Ton gehört zum Akkord, Pflichttöne sind dabei
+function check(e){const rp=rootPc(e.r),fr=parseF(e.f),sem=new Set(),bad=[];
+  fr.forEach((f,s)=>{if(f==null)return;const iv=((STR[s]+f-rp)%12+12)%12;sem.add(iv);if(!T[e.t].iv.some(v=>v[0]==iv))bad.push(SNAME[s]+f)});
+  (NEED[e.t]||[]).forEach(n=>{if(!sem.has(n))bad.push('fehlt '+n)});
+  if(e.b!=null){const low=fr.findIndex(f=>f!=null),bp=(STR[low]+fr[low])%12;if(bp!=rootPc(e.b))bad.push('Bass')}
+  return bad}
+const chordName=e=>e.r+SYM(e.t)+(e.b?'/'+e.b:'');
+// ---------- Griffbild ----------
+let LAB='i';
+function diagram(frets,fingers,lab,opt={}){
+  const used=frets.map((f,i)=>f!=null),fr=frets.filter(f=>f!=null&&f>0);
+  const maxF=fr.length?Math.max(...fr):0,minF=fr.length?Math.min(...fr):0;
+  const start=maxF<=5?1:minF, rows=Math.max(4,(maxF-start+1));
+  const W=opt.w||140,sx=26,gap=(W-sx-14)/5,top=26,rh=opt.rh||24,H=top+rows*rh+(opt.foot?22:10);
+  let o=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
+  const X=s=>sx+s*gap;
+  if(start==1)o+=`<rect x="${X(0)-1}" y="${top-4}" width="${X(5)-X(0)+2}" height="5" rx="1.5" fill="currentColor"/>`;
+  else o+=`<text x="${X(0)-9}" y="${top+rh*.62}" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">${start}</text>`;
+  for(let r=0;r<=rows;r++)o+=`<line x1="${X(0)}" x2="${X(5)}" y1="${top+r*rh}" y2="${top+r*rh}" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2"/>`;
+  for(let s=0;s<6;s++)o+=`<line x1="${X(s)}" x2="${X(s)}" y1="${top}" y2="${top+rows*rh}" stroke="currentColor" stroke-opacity="${opt.dimStr&&!opt.dimStr.includes(s)?.25:.7}" stroke-width="${1+(5-s)*.22}"/>`;
+  frets.forEach((f,s)=>{const x=X(s),L=lab[s];
+    if(f==null){o+=`<text x="${x}" y="${top-9}" text-anchor="middle" font-size="13" fill="currentColor" opacity=".7">×</text>`;return}
+    const col=ROLECOL[L.role]||'#999',tc=L.role=='5'?'#2a1d14':'#fff';
+    const t=LAB=='i'?L.lab:LAB=='n'?L.name:(fingers?fingers[s]:'');
+    if(f==0){o+=`<circle cx="${x}" cy="${top-12}" r="7" fill="none" stroke="${col}" stroke-width="2.4"/>`;
+      if(LAB!='f'&&t)o+=`<text x="${x}" y="${top+rows*rh+16}" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor" opacity=".75">${t}</text>`;return}
+    const y=top+(f-start+.5)*rh,fs=String(t).length>2?9:String(t).length>1?10.5:12;
+    o+=`<circle cx="${x}" cy="${y}" r="${Math.min(10.5,gap/2-1)}" fill="${col}" stroke="#0005" stroke-width="1"/>`;
+    if(t&&t!='-')o+=`<text x="${x}" y="${y+fs*.36}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${tc}">${t}</text>`});
+  return o+'</svg>'}
+function labels(root,type,frets){const rp=rootPc(root);return frets.map((f,s)=>{if(f==null)return null;const iv=((STR[s]+f-rp)%12+12)%12;return info(root,type,iv)})}
+// ---------- Klang ----------
+let AC;
+function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();return AC}
+const fq=m=>440*Math.pow(2,(m-69)/12);
+function pluck(m,t,d){const a=ac(),g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(6000,fq(m)*9),t);lp.frequency.exponentialRampToValueAtTime(Math.max(300,fq(m)*2),t+d);
+  const o1=a.createOscillator(),o2=a.createOscillator();o1.type='sawtooth';o2.type='triangle';o1.frequency.value=o2.frequency.value=fq(m);o1.connect(lp);o2.connect(lp);lp.connect(g);g.connect(a.destination);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+d);for(const o of[o1,o2]){o.start(t);o.stop(t+d+.05)}}
+function strum(frets,t0){const a=ac();let t=t0??a.currentTime+.03;frets.forEach((f,s)=>{if(f==null)return;pluck(STR[s]+f,t,1.9);t+=.035})}
+function seq(list){const a=ac();let t=a.currentTime+.03;list.forEach(fr=>{strum(fr,t);t+=1.25})}
+// ---------- Teil 1 rendern ----------
+let G='ruhe',RF='alle',SEL=null;
+try{const s=JSON.parse(localStorage.getItem('akkordwerkstatt')||'{}');if(s.G)G=s.G;if(s.LAB)LAB=s.LAB;if(s.RF)RF=s.RF}catch(e){}
+const save=()=>{try{localStorage.setItem('akkordwerkstatt',JSON.stringify({G,LAB,RF,H}))}catch(e){}};
+function renderTabs(){$('#gtabs').innerHTML=GROUPS.map(g=>`<button class="tab" data-g="${g.id}" aria-pressed="${g.id==G}">${g.n}</button>`).join('');
+  const roots=[...new Set(LIB.filter(e=>e.g==G).map(e=>e.r))];if(RF!='alle'&&!roots.includes(RF))RF='alle';
+  $('#rf').innerHTML=['alle',...roots].map(r=>`<button data-r="${r}" aria-pressed="${r==RF}">${r=='alle'?'Alle':r}</button>`).join('');
+  const g=GROUPS.find(x=>x.id==G);
+  $('#gintro').innerHTML=`<h3>${g.n} <span style="color:var(--mut);font-weight:600">· ${g.k}</span></h3><p>${g.d}</p><div class="types">${g.t.map(t=>`<span><b>${t[0]}</b> – ${t[1]}</span>`).join('')}</div>`}
+function renderLib(){const items=LIB.map((e,i)=>({e,i})).filter(x=>x.e.g==G&&(RF=='alle'||x.e.r==RF));
+  $('#lib').innerHTML=items.map(({e,i})=>{const fr=parseF(e.f),lb=labels(e.r,e.t,fr);
+    const notes=lb.filter(Boolean).map(l=>l.name).filter((v,k,a)=>a.indexOf(v)==k).join(' · ');
+    const base=BASIC[e.r+(T[e.t].iv[1][1]==3&&T[e.t].iv[1][0]==3?'m':'')];
+    const toF=e.to&&BASIC[e.to.split(' → ').pop()];
+    return `<div class="cc${SEL===i?' on':''}" data-i="${i}"><div class="hd"><span class="nm">${chordName(e)}</span><span class="fr">${e.f}</span></div>
+      <div data-play="${i}" title="Anhören">${diagram(fr,[...e.fi],lb,{foot:true})}</div>
+      <div class="tn">${notes}</div>${e.x?`<p class="tx">${e.x}</p>`:''}
+      <div class="bt"><button class="sb" data-play="${i}">▶ Spielen</button>${base&&!e.b?`<button class="sb" data-cmp="${i}">Vergleichen</button>`:''}${toF?`<button class="sb" data-to="${i}">→ ${e.to}</button>`:''}</div></div>`}).join('')}
+$('#gtabs').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;G=b.dataset.g;RF='alle';SEL=null;renderTabs();renderLib();save()});
+$('#rf').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;RF=b.dataset.r;renderTabs();renderLib();save()});
+$('#lib').addEventListener('click',ev=>{const p=ev.target.closest('[data-play],[data-cmp],[data-to]');if(!p)return;
+  const i=+(p.dataset.play??p.dataset.cmp??p.dataset.to),e=LIB[i],fr=parseF(e.f);SEL=i;
+  document.querySelectorAll('#lib .cc').forEach(c=>c.classList.toggle('on',+c.dataset.i===i));
+  try{if(p.dataset.cmp!=null){const m=T[e.t].iv[1][0]==3&&T[e.t].iv[1][1]==3;seq([parseF(BASIC[e.r+(m?'m':'')]),fr])}
+   else if(p.dataset.to!=null){const chain=e.to.split(' → ').map(n=>parseF(BASIC[n]));seq([fr,...chain])}
+   else strum(fr)}catch(x){}});
+// ---------- Teil 2: berechnete Griffe ----------
+const SETS={GHe:{n:'G-H-e',s:[3,4,5]},DGH:{n:'D-G-H',s:[2,3,4]},ADG:{n:'A-D-G',s:[1,2,3]},DGHe:{n:'D-G-H-e',s:[2,3,4,5]},ADGH:{n:'A-D-G-H',s:[1,2,3,4]}};
+const HTYPES=[['Dreiklänge',['','m','sus4','sus2','dim','aug']],['Vierklänge',['7','maj7','m7','6','m6','m7♭5','dim7']]];
+let H={root:'G',type:'',set:'GHe',max:15,pick:null};
+try{const s=JSON.parse(localStorage.getItem('akkordwerkstatt')||'{}');if(s.H)Object.assign(H,s.H);H.pick=null}catch(e){}
+$('#h_root').innerHTML=ROOTS.map(r=>`<option>${r[0]}</option>`).join('');
+$('#h_type').innerHTML=HTYPES.map(([g,l])=>`<optgroup label="${g}">`+l.map(t=>`<option value="${t}">${t===''?'Dur':t==='m'?'Moll':t==='dim'?'vermindert (°)':t==='aug'?'übermäßig (+)':T[t].n}</option>`).join('')+'</optgroup>').join('');
+function voicings(){const rp=rootPc(H.root),iv=T[H.type].iv.map(v=>v[0]),n=iv.length,ss=SETS[H.set].s,res=[];
+  if(ss.length!=n)return res;
+  const rec=(k,acc)=>{if(k==n){const fr=acc.filter(f=>f>0),lo=fr.length?Math.min(...fr):0,hi=fr.length?Math.max(...fr):0;
+      if(hi-lo>(n==3?3:4))return; if(acc.includes(0)&&hi>4)return;
+      const sem=acc.map((f,j)=>((STR[ss[j]]+f-rp)%12+12)%12);if(new Set(sem).size!=n)return;res.push({fr:acc.slice(),sem});return}
+    for(let f=0;f<=H.max;f++){const s=((STR[ss[k]]+f-rp)%12+12)%12;if(iv.includes(s)){acc.push(f);rec(k+1,acc);acc.pop()}}};
+  rec(0,[]);
+  res.forEach(v=>{v.pos=Math.min(...v.fr.filter(f=>f>0).concat(v.fr.every(f=>f==0)?[0]:[]));v.bass=v.sem[0];v.top=v.sem[v.sem.length-1]});
+  return res.sort((a,b)=>a.pos-b.pos||Math.max(...a.fr)-Math.max(...b.fr))}
+const INV=['Grundstellung','1. Umkehrung','2. Umkehrung','3. Umkehrung'];
+function invName(t,b){const ord=T[t].iv.map(v=>v[0]);return INV[ord.indexOf(b)]||''}
+function full(v){const fr=[null,null,null,null,null,null];SETS[H.set].s.forEach((s,j)=>fr[s]=v.fr[j]);return fr}
+function renderHidden(){
+  const n=T[H.type].iv.length;if(SETS[H.set].s.length!=n)H.set=n==3?'GHe':'DGHe';
+  $('#h_root').value=H.root;$('#h_type').value=H.type;$('#h_max').value=H.max;
+  $('#h_set').innerHTML=Object.entries(SETS).filter(([k,v])=>v.s.length==n).map(([k,v])=>`<button data-s="${k}" aria-pressed="${k==H.set}">${v.n}</button>`).join('');
+  const vs=voicings();
+  $('#hid').innerHTML=vs.length?vs.map((v,k)=>{const fr=full(v),lb=labels(H.root,H.type,fr),top=info(H.root,H.type,v.top);
+    return `<div class="cc${H.pick===k?' on':''}" data-k="${k}"><div class="hd"><span class="nm">${H.root}${SYM(H.type)}</span><span class="fr">${v.pos?'ab Bund '+v.pos:'offen'}</span></div>
+     <div data-hp="${k}">${diagram(fr,null,lb,{dimStr:SETS[H.set].s})}</div>
+     <div class="tn">${invName(H.type,v.bass)} · oben: ${top.lab} (${top.name})</div></div>`}).join(''):`<p class="empty">Keine Griffe gefunden.</p>`;
+  drawNeck(vs);save()}
+function drawNeck(vs){const N=H.max,svg=$('#neck'),wrap=$('#neckwrap'),W=Math.max(wrap.clientWidth,80+N*46),top=24,gap=30,n=6,bot=top+5*gap,Ht=bot+40,nut=56,right=W-14,tot=N+.4;
+  const real=f=>(1-Math.pow(2,-f/12))/(1-Math.pow(2,-tot/12)),fx=f=>nut+(right-nut)*(.5*f/tot+.5*real(f));
+  const rp=rootPc(H.root),ss=SETS[H.set].s,iv=T[H.type].iv.map(v=>v[0]);
+  let o=`<rect x="${nut}" y="${top-12}" width="${right-nut}" height="${bot-top+24}" rx="3" fill="#3a2416"/>`;
+  for(let f=1;f<=N;f++){const m=(fx(f-1)+fx(f))/2;if([3,5,7,9,15].includes(f))o+=`<circle cx="${m}" cy="${(top+bot)/2}" r="4.5" fill="#d9cbb0" opacity=".45"/>`;if(f==12)o+=`<circle cx="${m}" cy="${top+gap*1.5}" r="4.5" fill="#d9cbb0" opacity=".45"/><circle cx="${m}" cy="${top+gap*3.5}" r="4.5" fill="#d9cbb0" opacity=".45"/>`;
+    o+=`<line x1="${fx(f)}" x2="${fx(f)}" y1="${top-12}" y2="${bot+12}" stroke="#bdb5a8" stroke-width="2"/><text x="${m}" y="${Ht-8}" text-anchor="middle" font-size="12" fill="currentColor" opacity="${[3,5,7,9,12,15].includes(f)?.85:.4}">${f}</text>`}
+  o+=`<rect x="${nut-5}" y="${top-13}" width="7" height="${bot-top+26}" rx="1.5" fill="#efe4cc"/>`;
+  const pick=H.pick!=null&&vs[H.pick]?full(vs[H.pick]):null;
+  for(let i=0;i<6;i++){const s=5-i,y=top+i*gap,on=ss.includes(s);
+    o+=`<line x1="${nut-30}" x2="${right}" y1="${y}" y2="${y}" stroke="#cfc4b2" stroke-width="${.9+s*.0+(5-s)*.38}" opacity="${on?1:.35}"/><text x="8" y="${y+5}" font-size="14" font-weight="600" fill="currentColor" opacity="${on?1:.4}">${SNAME[s]}</text>`;
+    if(!on)continue;
+    for(let f=0;f<=N;f++){const sem=((STR[s]+f-rp)%12+12)%12;if(!iv.includes(sem))continue;const L=info(H.root,H.type,sem),x=f?(fx(f-1)+fx(f))/2:nut-18;
+      const hit=pick&&pick[s]===f,dim=pick&&!hit;
+      o+=`<g opacity="${dim?.28:1}"><circle cx="${x}" cy="${y}" r="11.5" fill="${ROLECOL[L.role]}" stroke="${hit?'#f2b134':'#0006'}" stroke-width="${hit?3.5:1}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="${L.lab.length>2?9:11}" font-weight="700" fill="${L.role=='5'?'#2a1d14':'#fff'}">${LAB=='n'?L.name:L.lab}</text></g>`}}
+  svg.setAttribute('width',W);svg.setAttribute('height',Ht);svg.setAttribute('viewBox',`0 0 ${W} ${Ht}`);svg.style.color='var(--ink)';svg.innerHTML=o}
+$('#h_root').addEventListener('change',e=>{H.root=e.target.value;H.pick=null;renderHidden()});
+$('#h_type').addEventListener('change',e=>{H.type=e.target.value;H.pick=null;renderHidden()});
+$('#h_max').addEventListener('change',e=>{H.max=+e.target.value;H.pick=null;renderHidden()});
+$('#h_set').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;H.set=b.dataset.s;H.pick=null;renderHidden()});
+$('#hid').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(!c)return;const k=+c.dataset.k,vs=voicings();H.pick=k;
+  document.querySelectorAll('#hid .cc').forEach(x=>x.classList.toggle('on',+x.dataset.k===k));drawNeck(vs);try{strum(full(vs[k]))}catch(x){}});
+new ResizeObserver(()=>drawNeck(voicings())).observe($('#neckwrap'));
+// ---------- Beschriftung ----------
+function segLab(){document.querySelectorAll('#lab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==LAB))}
+$('#lab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;LAB=b.dataset.v;segLab();renderLib();renderHidden()});
+// Selbstprüfung der Griffe
+LIB.forEach(e=>{const b=check(e);if(b.length)console.warn('Griff prüfen:',chordName(e),e.f,b.join(', '))});
+Object.entries(BASIC).forEach(([k,f])=>{const m=k.match(/^([A-H](?:is|es|s)?)(m|7)?(\/.*)?$/);if(!m)return;const t=m[2]||'';const b=check({r:m[1],t,f,b:m[3]?m[3].slice(1):null});if(b.length)console.warn('Grundgriff prüfen:',k,f,b.join(', '))});
+window.__akkordCheck=()=>LIB.map(e=>[chordName(e),e.f,check(e)]).filter(x=>x[2].length);
+segLab();renderTabs();renderLib();renderHidden();
+}
+</script>
+<script>/* Rücksprung zur Übersicht, nur wenn die Seite im Web liegt (z. B. GitHub Pages) */(function(){if(!/^https?:$/.test(location.protocol)||/claude/.test(location.hostname))return;var a=document.createElement('a');a.href='./';a.textContent='‹ Übersicht';a.title='Zur Musik-Werkstatt';a.setAttribute('style','position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:50;padding:8px 14px;border-radius:999px;background:rgba(20,25,30,.82);color:#fff;font:600 14px system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)');document.body.appendChild(a)})();</script>
+</body>
+</html>
