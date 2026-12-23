@@ -60,16 +60,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .bassbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1 1 100%;border-top:1px solid var(--line);padding-top:9px}
 .bassbar select{font:600 15px var(--f-body);padding:6px 8px;min-width:0}
 .more{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;flex:1 1 100%}
-#moreBtn{display:none}
 .chip.paused{border-style:dashed;border-color:var(--hot);background:var(--hot-soft);color:var(--ink)}
-@media (max-width:760px),(max-height:560px){
-  .transport{gap:8px 12px;padding:8px 10px}
-  #moreBtn{display:inline-flex}
-  .more{display:none}
-  .more.open{display:flex;max-height:42vh;overflow-y:auto}
-  .play{order:-2} .pos{order:-1;margin-left:auto!important;text-align:right!important;min-width:0}
-  .play{min-width:0;padding:8px 14px 8px 11px}
-}
+
 
 /* Sheet */
 .sheet{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 16px 12px;display:flex;flex-direction:column;gap:12px}
@@ -168,12 +160,88 @@ g.bn.now .tabn{fill:var(--hot)}
 @media (max-width:560px){.pos{margin-left:0;text-align:left}.tempo input{width:110px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 #printBox{display:none}
+/* ---------- Neues Layout: Handy = Notenblatt + Fenster von unten, Laptop = drei Spalten ---------- */
+body{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+.wrap{gap:10px}
+.transport{flex-direction:column;align-items:stretch;gap:8px;padding:9px 10px;margin-top:8px;top:max(0px,env(safe-area-inset-top,0px))}
+.transport .r1,.transport .r2,.transport .r3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.songbtn{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:5px 10px;cursor:pointer;color:var(--ink)}
+.sb-t{min-width:0;display:flex;flex-direction:column}
+.sb-t small{font:400 11.5px var(--f-body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-t b{font:600 20px/1.15 var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:19px;cursor:pointer;color:var(--ink)}
+.r2 .tempo{flex:1;min-width:120px}.r2 .tempo input{flex:1;width:auto;min-width:60px}
+.r2 .pos{margin-left:0;min-width:0;text-align:right}
+.stylepick select{font:600 14px var(--f-body);padding:5px 8px;width:auto;max-width:11.5rem}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{appearance:none;border:0;background:var(--chip);color:var(--ink);font:600 13px var(--f-body);padding:5px 11px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.wide{display:none}
+.sheet{padding:10px 10px 8px;gap:8px}
+.sheet .msg:empty{display:none}
+.tapnote{margin:0;font-size:12px}
+body.abc .legend{display:none}
+.hint{font-size:12.5px;color:var(--muted)}
+.drawer{position:fixed;z-index:30;background:var(--surface);overflow-y:auto;overscroll-behavior:contain;padding:8px 14px calc(16px + env(safe-area-inset-bottom,0px));
+  left:0;right:0;bottom:0;max-height:88vh;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.28);transform:translateY(105%);transition:transform .22s ease;visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:2px auto 8px}
+.dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.homelink{margin-left:auto;margin-right:8px;font:600 13px var(--f-body);color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.xbtn{appearance:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;width:34px;height:34px;cursor:pointer;color:var(--ink)}
+.scrim{position:fixed;inset:0;z-index:25;background:rgba(10,15,20,.45)}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tab{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px var(--f-body);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tabpane{display:none}.tabpane.on{display:block}
+#gitList{max-height:none}
+.slist{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px}
+.slist li{display:flex;align-items:center;gap:8px;padding:9px 10px;border-top:1px solid var(--line);cursor:pointer}
+.slist li:first-child{border-top:0}.slist li:hover{background:var(--paper)}
+.slist li.cur{background:var(--hot-soft)}
+.slist b{flex:1;font-weight:600}.slist small{color:var(--muted);font-size:12px}
+.dbtns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.dsec{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;display:flex;flex-direction:column;gap:8px}
+.dsec[open]{display:flex}
+.dsec>summary{font-size:14px}
+.dsec label.f{margin-top:8px}
+.dsec .row{margin-top:8px}
+.set{border-top:1px solid var(--line);padding:10px 0}
+.set:first-of-type{border-top:0}
+.set .glabel{display:block;margin-bottom:6px}
+.mixrow{display:grid;grid-template-columns:82px 1fr auto;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.mixrow input{width:100%;accent-color:var(--accent)}
+.mixrow .chip{min-width:3.4em;justify-content:center}
+#setPanel select{width:auto}
+@media (min-width:640px){.wide{display:inline}}
+/* Tablet und kleiner Laptop: Fenster von der Seite */
+@media (min-width:760px){
+  .drawer{top:0;bottom:0;max-height:none;width:min(400px,92vw);border-radius:0;transform:translateX(-105%)}
+  .drawer.left{left:0;right:auto;box-shadow:8px 0 30px rgba(0,0,0,.22)}
+  .drawer.right{right:0;left:auto;transform:translateX(105%);box-shadow:-8px 0 30px rgba(0,0,0,.22)}
+  .drawer.open{transform:none}
+  .grab{display:none}
+  .transport{flex-direction:row;flex-wrap:wrap;align-items:center}
+  .transport .r1{flex:1 1 280px}.transport .r2{flex:2 1 380px}.transport .r3{flex:1 1 100%}
+}
+/* Laptop: Liederliste links und Einstellungen rechts dauerhaft */
+@media (min-width:1200px){
+  .app{display:grid;grid-template-columns:300px minmax(0,1fr) 300px;gap:16px;max-width:1720px;margin:0 auto}
+  .wrap{max-width:none;margin:0}
+  .drawer,.drawer.left,.drawer.right{position:sticky;top:8px;height:calc(100vh - 16px);max-height:none;width:auto;transform:none;visibility:visible;
+    border:1px solid var(--line);border-radius:12px;box-shadow:none;margin-top:8px;transition:none}
+  .xbtn,.scrim{display:none!important}
+  .songbtn{cursor:default}.songbtn>span:last-child,#setBtn{display:none}
+  .transport .r1{flex:1 1 260px}
+}
+
 @media print{
   :root,:root[data-theme]{--paper:#fff;--surface:#fff;--ink:#000;--muted:#444;--line:#999;--staff:#000;--accent:#1b3a99;--scale:#1d6b4f;--hot:#000;--hot-soft:#fff;color-scheme:light}
   @page{size:A4;margin:14mm 12mm}
   body{background:#fff;padding:0}
   body::before{display:none}
-  .wrap,body>a{display:none!important}
+  .app,body>a,.scrim{display:none!important}
   #printBox{display:block;color:#000;font:11pt var(--f-body)}
   #printBox h1{font:700 22pt var(--f-display);margin:0 0 2mm;text-transform:none;letter-spacing:0}
   #printBox .pmeta{font-size:10pt;color:#333;margin:0 0 5mm}
@@ -184,86 +252,23 @@ g.bn.now .tabn{fill:var(--hot)}
 </style>
 <div id="printBox" aria-hidden="true"></div>
 
-<div class="wrap">
-  <header class="intro">
-    <h1>Begleitprobe</h1>
-    <p class="lede">Melodie und Akkorde aus MusicXML laden – auch aus der Liedersammlung – oder eintippen, dazu Klavier, Bass und Schlagzeug. Die Spur stumm schalten, die du selbst spielst, und Lieder begleiten üben.</p>
-  </header>
-
-  <div class="transport" role="toolbar" aria-label="Wiedergabe">
-    <button class="play" id="play" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="playIcon" d="M3 2l11 6-11 6z"/></svg><span id="playTxt">Abspielen</span></button>
-    <div class="tempo"><label for="tempo" class="glabel">Tempo</label><input type="range" id="tempo" min="40" max="260" step="2" value="120"><output id="tempoOut">♩ = 120</output></div>
-    <div class="pos" id="pos">bereit</div>
-    <div class="bassbar">
-        <label class="group" for="style"><span class="glabel">Basslauf</span>
-          <select id="style" style="width:auto">
-            <optgroup label="Grundformen">
-              <option value="root">Grundtöne (liegend)</option>
-              <option value="quint">Grundton – Quinte</option>
-              <option value="oct">Oktaven (Achtel)</option>
-              <option value="eighth">Achtelpuls</option>
-              <option value="arp">Arpeggio</option>
-              <option value="boogie">Boogie / Rock'n'Roll</option>
-            </optgroup>
-            <optgroup label="Verbindungen">
-              <option value="walkup">Walk-up / Walk-down</option>
-              <option value="antic">Achtel mit Vorwegnahme</option>
-            </optgroup>
-            <optgroup label="Jazz">
-              <option value="two">Two-Feel (Halbe)</option>
-              <option value="walk">Walking (Viertel)</option>
-            </optgroup>
-          </select>
-        </label>
-        <button class="chip" id="reroll">Neue Basslinie</button>
-        <button class="chip" id="printBtn" title="Notenblatt mit Tabulatur der aktuellen Basslinie drucken oder als PDF speichern">Bass drucken</button>
-        <button class="chip" data-show="follow" aria-pressed="true">Mitlaufen</button>
-        <button class="chip" id="moreBtn" aria-expanded="false" aria-controls="moreBox">Mehr</button>
-    </div>
-    <div class="more" id="moreBox">
-      <div class="group" id="apGroup"><span class="glabel">Annäherung auf Schlag 4</span>
-        <button class="chip" data-ap="cu" aria-pressed="true">chromatisch von unten</button>
-        <button class="chip" data-ap="co" aria-pressed="true">chromatisch von oben</button>
-        <button class="chip" data-ap="dia" aria-pressed="true">diatonisch</button>
-        <button class="chip" data-ap="dom" aria-pressed="true">Quinte des Ziels</button>
-      </div>
-    <div class="group">
-      <button class="chip" id="swing" aria-pressed="true"><span class="dot"></span>Swing</button>
-      <button class="chip" id="countin" aria-pressed="true"><span class="dot"></span>Einzählen</button>
-      <button class="chip" id="loop" aria-pressed="true"><span class="dot"></span>Schleife</button>
-    </div>
-    <div class="group" aria-label="Instrumente">
-      <span class="glabel">Spuren</span>
-      <button class="chip" data-mix="bass" aria-pressed="true"><span class="dot"></span>Bass</button>
-      <button class="chip" data-mix="piano" aria-pressed="true"><span class="dot"></span>Klavier</button>
-      <button class="chip" data-mix="drums" aria-pressed="true"><span class="dot"></span>Schlagzeug</button>
-      <button class="chip" data-mix="mel" aria-pressed="true"><span class="dot"></span>Melodie</button>
-    </div>
-    </div>
+<div class="app" id="app">
+<aside class="drawer left" id="songPanel" aria-label="Lied wählen">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="dhead"><h3>Lieder</h3><button class="xbtn" data-close aria-label="Schließen">✕</button></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" data-tab="git" role="tab">Sammlung</button>
+    <button class="tab" data-tab="lib" role="tab">Meine Lieder</button>
+    <button class="tab" data-tab="ex" role="tab">Beispiele</button>
   </div>
-
-  <section class="sheet" aria-label="Notenblatt">
-    <div class="sheet-head">
-      <div class="songpick">
-        <label class="glabel" for="preset">Lied</label>
-        <select id="preset"></select>
-        <h2 id="sheetTitle">ii–V–I in C</h2>
-        <div class="meta" id="sheetMeta"></div>
-      </div>
-      <div class="tools">
-        <label class="btn solid xmlopen" for="xmlFile">MusicXML öffnen</label>
-        <input type="file" id="xmlFile" accept=".musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml" hidden>
-        <label class="group" id="voicePick" for="voiceSel" hidden><span class="glabel">Melodie aus</span><select id="voiceSel" style="width:auto"></select></label>
-      </div>
+  <div class="tabpane" data-pane="git">
+    <div class="gittools">
+      <input type="search" id="gitFilter" placeholder="Lied suchen …" aria-label="Lied suchen" hidden>
+      <button class="chip" id="gitReload" title="Liste neu von GitHub laden">Neu laden</button>
+      <span class="hint" id="gitSrc"></span>
     </div>
-    <details class="gitbox" id="gitBox">
-      <summary>Liedersammlung <span class="hint" id="gitSrc"></span></summary>
-      <div class="gittools">
-        <input type="search" id="gitFilter" placeholder="Lied suchen …" aria-label="Lied suchen" hidden>
-        <button class="chip" id="gitReload" title="Liste neu von GitHub laden">Neu laden</button>
-      </div>
-      <ul id="gitList"><li class="gitmsg">Noch keine Sammlung verbunden.</li></ul>
-      <details class="gitcfg" id="gitCfg">
+    <ul id="gitList"><li class="gitmsg">Noch keine Sammlung verbunden.</li></ul>
+    <details class="gitcfg" id="gitCfg">
         <summary>GitHub-Verbindung einstellen</summary>
         <div class="row">
           <label>Repository (Besitzer/Name)<input type="text" id="gitRepo" placeholder="christianfrauenlob/musik" autocomplete="off" spellcheck="false"></label>
@@ -273,86 +278,37 @@ g.bn.now .tabn{fill:var(--hot)}
         <div class="row"><button class="btn solid" id="gitSave">Übernehmen und laden</button></div>
         <p class="msg">Liegt die Seite selbst auf GitHub Pages, erkennt sie ihr Repository von allein. Das Repository muss öffentlich sein. Die Einstellung gilt auch für die Stimmprobe.</p>
       </details>
-    </details>
-    <div class="tools">
-      <div class="group"><span class="glabel">Anzeige</span>
-        <button class="chip" data-show="names" aria-pressed="true">Notennamen</button>
-        <button class="chip" data-show="funcs" aria-pressed="true">Funktionen</button>
-        <button class="chip" data-show="tab" aria-pressed="true">Tabulatur</button>
-        <button class="chip" data-show="letters" aria-pressed="false" title="Statt Bass-System und Tabulatur nur die Namen der Basstöne unter der Melodie">Bass als Buchstaben</button>
-      </div>
+  </div>
+  <div class="tabpane" data-pane="lib"><ul class="slist" id="libList"></ul>
+    <div class="row" style="margin-top:8px"><button class="btn" id="libDel">Gewähltes Lied löschen</button></div>
+    <div class="msg" id="libMsg" role="status"></div></div>
+  <div class="tabpane" data-pane="ex"><ul class="slist" id="exList"></ul></div>
+  <select id="preset" hidden></select>
+  <div class="dbtns">
+    <label class="btn solid" for="xmlFile">📂 Datei öffnen</label>
+    <input type="file" id="xmlFile" accept=".musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml" hidden>
+  </div>
+  <details class="dsec" id="editSec">
+    <summary>✎ Akkorde und Melodie bearbeiten</summary>
+    <label class="f">Titel <input type="text" id="title"></label>
+    <label class="f">Akkorde (Takte mit | trennen, Teile mit [Name])<textarea id="chords" spellcheck="false"></textarea></label>
+    <label class="f">Melodie (optional)<textarea id="melody" spellcheck="false"></textarea></label>
+    <div class="row"><button class="btn solid" id="apply">Übernehmen</button><button class="btn" id="libSave">Unter „Meine Lieder“ speichern</button></div>
+    <label class="chk"><input type="checkbox" id="libBass"> Basslinie mitspeichern</label>
+  </details>
+  <details class="dsec" id="ioSec">
+    <summary>⇄ Import / Export</summary>
+    <p class="hint" style="margin:6px 0">Text einfügen, den Claude aus einem PDF erstellt hat, oder den aktuellen Stand samt Basslinie herauskopieren.</p>
+    <textarea id="io" spellcheck="false" placeholder="Titel: …&#10;Tempo: 120&#10;Akkorde: | Dm7 | G7 | Cmaj7 | Cmaj7 |&#10;Melodie: | F4:1 A4:1 C5:1 E5:1 | …"></textarea>
+    <div class="row">
+      <button class="btn solid" id="doImport">Importieren</button>
+      <button class="btn" id="doExport">Stand ausgeben</button>
+      <button class="btn" id="doCopy">Kopieren</button>
+      <button class="btn" id="libExport">Liederliste ausgeben</button>
+      <label class="file">Textdatei laden <input type="file" id="file" accept=".txt,.json,.musicxml,.xml,.mxl,text/plain,application/json"></label>
     </div>
-    <div class="tools">
-      <label class="group" for="pianoPat"><span class="glabel">Klavier</span>
-        <select id="pianoPat" style="width:auto">
-          <option value="auto">Automatisch (Swing/gerade)</option>
-          <option value="whole">Liegende Akkorde</option>
-          <option value="half">Halbe</option>
-          <option value="quarter">Viertel</option>
-          <option value="pop">Pop-Rhythmus</option>
-          <option value="arp">Arpeggio (Achtel)</option>
-        </select></label>
-      <label class="group" for="transp"><span class="glabel">Transponieren</span><select id="transp" style="width:auto"></select></label>
-      <div class="group" id="mixer"><span class="glabel">Lautstärke</span>
-        <label class="vol">Melodie <input type="range" data-vol="mel" min="0" max="1.5" step="0.05"></label>
-        <label class="vol">Klavier <input type="range" data-vol="piano" min="0" max="1.5" step="0.05"></label>
-        <label class="vol">Bass <input type="range" data-vol="bass" min="0" max="1.5" step="0.05"></label>
-        <label class="vol">Schlagzeug <input type="range" data-vol="drums" min="0" max="1.5" step="0.05"></label>
-      </div>
-    </div>
-    <div class="tools">
-      <div class="group"><span class="glabel">Übe-Ausschnitt</span>
-        <label class="vol" for="loopA">Takt</label><input type="text" class="num" id="loopA" inputmode="numeric" autocomplete="off">
-        <label class="vol" for="loopB">bis</label><input type="text" class="num" id="loopB" inputmode="numeric" autocomplete="off">
-        <button class="chip" id="rangeOn" aria-pressed="false">nur diese Takte</button>
-        <button class="chip" id="setA">Anfang hier</button>
-        <button class="chip" id="setB">Ende hier</button>
-      </div>
-    </div>
-    <p class="styleinfo" id="styleInfo"></p>
-    <div class="group" id="partBar" hidden><span class="glabel">Abspielen</span><span class="group" id="partChips"></span></div>
-    <div id="score" aria-label="Noten"></div>
-    <div class="legend">
-      <span><i class="sw" style="background:var(--ink)"></i><b>Akkordton</b> (1, 3, 5, 7)</span>
-      <span><i class="sw" style="background:var(--scale)"></i><b>Skalenton</b> (9, 11, 13)</span>
-      <span><i class="sw" style="background:var(--accent)"></i><b>Annäherung</b>: chr↑/chr↓ chromatisch von unten/oben, dia diatonisch, dom Quinte des Zielakkords, → vorweggenommener Grundton (übergebunden)</span>
-      <span>Takt antippen: nur diesen Takt neu würfeln. Bass klingt eine Oktave tiefer als notiert; die Tabulatur zeigt die Saiten G – D – A – E von oben nach unten.</span>
-    </div>
-  </section>
-
-  <div class="panels">
-    <section class="panel" aria-label="Eingabe">
-      <h3>Eingabe</h3>
-      <div class="row">
-        <button class="btn" id="libSave">Lied speichern</button>
-        <button class="btn" id="libDel">Lied löschen</button>
-        <label class="chk"><input type="checkbox" id="libBass"> Basslinie mitspeichern</label>
-      </div>
-      <div class="msg" id="libMsg" role="status"></div>
-      <label class="f">Titel <input type="text" id="title"></label>
-      <label class="f">Akkorde (Takte mit | trennen, Teile mit [Name])
-        <textarea id="chords" spellcheck="false"></textarea>
-      </label>
-      <label class="f">Melodie (optional)
-        <textarea id="melody" spellcheck="false"></textarea>
-      </label>
-      <div class="row"><button class="btn solid" id="apply">Übernehmen und Bass erzeugen</button></div>
-      <div class="msg" id="msg" role="status"></div>
-    </section>
-
-    <section class="panel" aria-label="Import und Export">
-      <h3>Import / Export</h3>
-      <p style="margin:0;color:var(--muted);font-size:14px">Hier den Text einfügen, den Claude aus einem PDF extrahiert hat, oder den aktuellen Stand samt Basslinie herauskopieren.</p>
-      <textarea id="io" spellcheck="false" placeholder="Titel: …&#10;Tempo: 120&#10;Akkorde: | Dm7 | G7 | Cmaj7 | Cmaj7 |&#10;Melodie: | F4:1 A4:1 C5:1 E5:1 | …"></textarea>
-      <div class="row">
-        <button class="btn solid" id="doImport">Importieren</button>
-        <button class="btn" id="doExport">Aktuellen Stand ausgeben</button>
-        <button class="btn" id="doCopy">Kopieren</button>
-        <button class="btn" id="libExport">Liederliste ausgeben</button>
-        <label class="file">Textdatei laden <input type="file" id="file" accept=".txt,.json,.musicxml,.xml,.mxl,text/plain,application/json"></label>
-      </div>
-      <div class="msg" id="ioMsg" role="status"></div>
-      <details>
+    <div class="msg" id="ioMsg" role="status"></div>
+    <details>
         <summary>MusicXML</summary>
         <ul>
           <li>„MusicXML öffnen“ liest .musicxml, .xml und komprimiertes .mxl, etwa aus MuseScore oder Audiveris. Übernommen werden Titel, Tempo, Taktarten, Akkordsymbole und eine Melodiestimme. Wiederholungen und 1./2. Klammern werden ausgeschrieben.</li>
@@ -361,7 +317,7 @@ g.bn.now .tabn{fill:var(--hot)}
           <li>Akkorde und Melodie landen als Text in den Eingabefeldern. Was du dort änderst, gilt sofort nach „Übernehmen“, und „Lied speichern“ legt alles in der Liederliste ab.</li>
         </ul>
       </details>
-      <details>
+    <details>
         <summary>Format</summary>
         <pre>Titel: Mit Ablauf
 Akkorde: [Strophe]
@@ -389,8 +345,104 @@ Bass:    | D2:1 F2:1 A2:1 Ab2:1 | …   (optional)</pre>
           <li>Taktarten: Standard ist 4/4. Ein Takt, in dem alle Akkorde eine Schlagzahl haben, bekommt deren Summe als Länge: <code>| D:2 |</code> ist ein 2/4-Takt, <code>| G:2 C:1 |</code> ein 3/4-Takt. Die Melodie richtet sich nach diesen Taktlängen.</li>
         </ul>
       </details>
-    </section>
+  </details>
+</aside>
+
+<div class="wrap">
+  <div class="transport" role="toolbar" aria-label="Wiedergabe">
+    <div class="r1">
+      <button class="songbtn" id="songBtn" aria-controls="songPanel"><span class="sb-t"><small id="sheetMeta"></small><b id="sheetTitle">–</b></span><span aria-hidden="true">▾</span></button>
+      <button class="ib" id="setBtn" aria-controls="setPanel" title="Einstellungen">⚙</button>
+    </div>
+    <div class="r2">
+      <button class="play" id="play" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="playIcon" d="M3 2l11 6-11 6z"/></svg><span id="playTxt">Abspielen</span></button>
+      <div class="tempo"><input type="range" id="tempo" min="40" max="260" step="2" value="120" aria-label="Tempo"><output id="tempoOut">♩ = 120</output></div>
+      <div class="pos" id="pos">bereit</div>
+    </div>
+    <div class="r3">
+      <label class="stylepick" for="style"><span class="vh">Basslauf</span><select id="style" style="width:auto">
+            <optgroup label="Grundformen">
+              <option value="root">Grundtöne (liegend)</option>
+              <option value="quint">Grundton – Quinte</option>
+              <option value="oct">Oktaven (Achtel)</option>
+              <option value="eighth">Achtelpuls</option>
+              <option value="arp">Arpeggio</option>
+              <option value="boogie">Boogie / Rock'n'Roll</option>
+            </optgroup>
+            <optgroup label="Verbindungen">
+              <option value="walkup">Walk-up / Walk-down</option>
+              <option value="antic">Achtel mit Vorwegnahme</option>
+            </optgroup>
+            <optgroup label="Jazz">
+              <option value="two">Two-Feel (Halbe)</option>
+              <option value="walk">Walking (Viertel)</option>
+            </optgroup>
+          </select></label>
+      <button class="chip" id="reroll" title="Neue Basslinie würfeln">🎲 Neu</button>
+      <span class="seg" role="group" aria-label="Ansicht"><button data-view="abc" title="Basstöne als Buchstaben unter der Melodie">ABC</button><button data-view="notes" title="Bass in Noten und Tabulatur">Noten</button></span>
+      <button class="chip" data-show="follow" aria-pressed="true">Mitlaufen</button>
+      <button class="chip" id="printBtn" title="Notenblatt der aktuellen Basslinie drucken oder als PDF speichern">🖨<span class="wide"> Drucken</span></button>
+    </div>
   </div>
+
+  <section class="sheet" aria-label="Notenblatt">
+    <div class="msg" id="msg" role="status"></div>
+    <label class="group" id="voicePick" for="voiceSel" hidden><span class="glabel">Melodie aus</span><select id="voiceSel" style="width:auto"></select></label>
+    <div class="group" id="partBar" hidden><span class="glabel">Abspielen</span><span class="group" id="partChips"></span></div>
+    <div id="score" aria-label="Noten"></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--ink)"></i><b>Akkordton</b> (1, 3, 5, 7)</span>
+      <span><i class="sw" style="background:var(--scale)"></i><b>Skalenton</b> (9, 11, 13)</span>
+      <span><i class="sw" style="background:var(--accent)"></i><b>Annäherung</b>: chr↑/chr↓ chromatisch, dia diatonisch, dom Quinte des Ziels, → vorweggenommen</span>
+      <span>Bass klingt eine Oktave tiefer als notiert; Tabulatur G – D – A – E von oben.</span>
+    </div>
+    <p class="hint tapnote">Takt antippen würfelt nur diesen Takt neu.</p>
+  </section>
+</div>
+
+<aside class="drawer right" id="setPanel" aria-label="Einstellungen">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="dhead"><h3>Einstellungen</h3><button class="xbtn" data-close aria-label="Schließen">✕</button></div>
+  <div class="set"><div class="glabel">Spuren und Lautstärke</div>
+    <div class="mixrow"><span>Melodie</span><input type="range" data-vol="mel" min="0" max="1.5" step="0.05" aria-label="Lautstärke Melodie"><button class="chip" data-mix="mel" aria-pressed="true">an</button></div>
+    <div class="mixrow"><span>Klavier</span><input type="range" data-vol="piano" min="0" max="1.5" step="0.05" aria-label="Lautstärke Klavier"><button class="chip" data-mix="piano" aria-pressed="true">an</button></div>
+    <div class="mixrow"><span>Bass</span><input type="range" data-vol="bass" min="0" max="1.5" step="0.05" aria-label="Lautstärke Bass"><button class="chip" data-mix="bass" aria-pressed="true">an</button></div>
+    <div class="mixrow"><span>Schlagzeug</span><input type="range" data-vol="drums" min="0" max="1.5" step="0.05" aria-label="Lautstärke Schlagzeug"><button class="chip" data-mix="drums" aria-pressed="true">an</button></div>
+    <p class="hint">Spur aus = du spielst sie selbst.</p>
+  </div>
+  <div class="set"><div class="glabel">Üben</div>
+    <div class="group"><label class="vol" for="loopA">Takt</label><input type="text" class="num" id="loopA" inputmode="numeric" autocomplete="off">
+      <label class="vol" for="loopB">bis</label><input type="text" class="num" id="loopB" inputmode="numeric" autocomplete="off">
+      <button class="chip" id="rangeOn" aria-pressed="false">nur diese Takte</button></div>
+    <div class="group" style="margin-top:6px"><button class="chip" id="setA">Anfang hier</button><button class="chip" id="setB">Ende hier</button></div>
+    <div class="group" style="margin-top:8px">
+      <button class="chip" id="loop" aria-pressed="true"><span class="dot"></span>Schleife</button>
+      <button class="chip" id="countin" aria-pressed="true"><span class="dot"></span>Einzählen</button>
+      <button class="chip" id="swing" aria-pressed="true"><span class="dot"></span>Swing</button>
+    </div>
+    <label class="group" for="transp" style="margin-top:8px"><span class="glabel">Transponieren</span><select id="transp" style="width:auto"></select></label>
+  </div>
+  <div class="set"><div class="glabel">Klavier</div><select id="pianoPat" style="width:auto">
+          <option value="auto">Automatisch (Swing/gerade)</option>
+          <option value="whole">Liegende Akkorde</option>
+          <option value="half">Halbe</option>
+          <option value="quarter">Viertel</option>
+          <option value="pop">Pop-Rhythmus</option>
+          <option value="arp">Arpeggio (Achtel)</option>
+        </select></div>
+  <div class="set"><div class="glabel">Basslauf</div><p class="styleinfo" id="styleInfo"></p>
+    <div class="group" id="apGroup"><span class="glabel">Annäherung auf Schlag 4</span>
+      <button class="chip" data-ap="cu" aria-pressed="true">chromatisch von unten</button>
+      <button class="chip" data-ap="co" aria-pressed="true">chromatisch von oben</button>
+      <button class="chip" data-ap="dia" aria-pressed="true">diatonisch</button>
+      <button class="chip" data-ap="dom" aria-pressed="true">Quinte des Ziels</button>
+    </div></div>
+  <div class="set"><div class="glabel">Anzeige (Ansicht „Noten“)</div>
+    <div class="group"><button class="chip" data-show="names" aria-pressed="true">Notennamen</button>
+      <button class="chip" data-show="funcs" aria-pressed="true">Funktionen</button>
+      <button class="chip" data-show="tab" aria-pressed="true">Tabulatur</button></div></div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
 </div>
 
 <script>
@@ -624,7 +676,7 @@ const st={title:"ii–V–I in C",tempo:120,chords:"",melody:"",bassText:null,st
   ap:{cu:true,co:true,dia:true,dom:true},show:{names:true,funcs:true},
   mix:{bass:true,piano:true,drums:true,mel:true},swing:true,countIn:true,loop:true,
   transpose:0,piano:"auto",vol:{bass:1,piano:0.8,drums:0.75,mel:0.9},range:{on:false,a:1,b:4}};
-const DEF_SHOW={names:true,funcs:true,tab:true,follow:true,letters:false}; st.show={...DEF_SHOW};
+const DEF_SHOW={names:true,funcs:true,tab:true,follow:true,letters:true}; st.show={...DEF_SHOW};
 let chart={bars:[]}, slots=[], mel=[];
 const KEY="begleitprobe.v1";
 function save(){try{localStorage.setItem(KEY,JSON.stringify({...st,bassText:serializeBass()}));}catch(e){}}
@@ -1061,7 +1113,6 @@ $("libExport").addEventListener("click",()=>{$("io").value=JSON.stringify({walki
   setMsg($("ioMsg"),`${lib.length} Lieder stehen im Feld. Kopieren und auf dem anderen Gerät mit „Importieren“ einlesen.`,"ok");});
 fillSongs();
 $("apply").addEventListener("click",()=>{st.title=$("title").value.trim(); st.chords=$("chords").value; st.melody=$("melody").value; st.bassText=null; applyInput(false); fillSongs();});
-$("moreBtn").addEventListener("click",()=>{const o=$("moreBox").classList.toggle("open"); $("moreBtn").setAttribute("aria-expanded",o); $("moreBtn").textContent=o?"Weniger":"Mehr";});
 $("reroll").addEventListener("click",()=>{generate();afterBassChange();});
 $("printBtn").addEventListener("click",()=>{
   if(!allBass.length){setMsg($("msg"),"Es gibt noch keine Basslinie zum Drucken.","err");return;}
@@ -1478,7 +1529,7 @@ async function openGit(rel){
     const r=await fetch(gitUrl(c,rel),{cache:"no-cache"});
     if(!r.ok) throw new Error(r.status===404?"Die Datei „"+prettyName(rel)+"“ gibt es in der Sammlung nicht (mehr).":"Laden fehlgeschlagen (Fehler "+r.status+").");
     const ok=await loadXmlFile(new File([await r.arrayBuffer()],rel.split("/").pop()));
-    if(ok){gitCur=rel; renderGit(); const sc=document.querySelector(".sheet"); if(sc&&$("gitBox").open) sc.scrollIntoView({block:"start",behavior:"smooth"});}
+    if(ok){gitCur=rel; renderGit(); closeDrawers();}
     return ok;
   }catch(err){setMsg($("msg"),err.message||"Das Lied konnte nicht geladen werden.","err"); return false;}
 }
@@ -1506,7 +1557,7 @@ $("gitList").addEventListener("click",async e=>{const o=e.target.closest("[data-
     catch(err){ if(err&&err.name!=="AbortError") setMsg($("msg"),link,""); }}});
 $("gitReload").addEventListener("click",()=>gitList(true));
 $("gitFilter").addEventListener("input",()=>renderGit());
-$("gitBox").addEventListener("toggle",()=>{ if($("gitBox").open&&gitFiles==null&&!gitBusy) gitList(false); });
+
 (()=>{const s=sget("stimmprobe.git",{}), c=gitCfg();
   $("gitRepo").value=s.repo||(c.owner?c.owner+"/"+c.repo:""); $("gitDir").value=s.dir!=null?s.dir:"Liedersammlung"; $("gitBranch").value=s.branch||"";
   $("gitSave").addEventListener("click",()=>{ sset("stimmprobe.git",{repo:$("gitRepo").value.trim().replace(/^https?:\/\/github\.com\//i,"").replace(/\.git$/,"").replace(/\/+$/,""),dir:$("gitDir").value.trim(),branch:$("gitBranch").value.trim()});
@@ -1744,12 +1795,49 @@ $("play").addEventListener("click",()=>playing?stop():start());
 function restart(){ if(playing){stop();start(true);} }
 document.addEventListener("keydown",e=>{ if(e.code==="Space"&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();playing?stop():start();}});
 
+
+/* ---------- Bedienung: Fenster, Reiter, Liedlisten, Ansicht ---------- */
+const isWide=()=>matchMedia("(min-width:1200px)").matches;
+function openDrawer(id){ if(isWide()) return; closeDrawers(); $(id).classList.add("open"); $("scrim").hidden=false; }
+function closeDrawers(){ document.querySelectorAll(".drawer.open").forEach(d=>d.classList.remove("open")); $("scrim").hidden=true; }
+$("songBtn").addEventListener("click",()=>openDrawer("songPanel"));
+$("setBtn").addEventListener("click",()=>openDrawer("setPanel"));
+$("scrim").addEventListener("click",closeDrawers);
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeDrawers));
+addEventListener("keydown",e=>{ if(e.key==="Escape") closeDrawers(); });
+let TAB=sget("begleitprobe.tab",null)||(gitCfg().owner?"git":"lib");
+function showTab(t){ TAB=t; sset("begleitprobe.tab",t);
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===t)));
+  document.querySelectorAll(".tabpane").forEach(p=>p.classList.toggle("on",p.dataset.pane===t));
+  if(t==="git"&&gitFiles==null&&!gitBusy) gitList(false); }
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+function renderSongLists(){
+  const cur=presetSel.value;
+  $("libList").innerHTML=lib.length?lib.map((x,i)=>`<li data-v="L${i}" class="${cur==="L"+i?"cur":""}"><b>${escH(x.title)}</b><small>${x.melody?"mit Melodie":"nur Akkorde"}</small></li>`).join(""):`<li class="gitmsg">Noch keine eigenen Lieder.</li>`;
+  $("exList").innerHTML=Object.keys(PRESETS).map(k=>`<li data-v="P${escH(k)}" class="${cur==="P"+k?"cur":""}"><b>${escH(k)}</b><small>Walking-Bass-Übung</small></li>`).join("");
+}
+function pickSong(v){ presetSel.value=v; presetSel.dispatchEvent(new Event("change")); renderSongLists(); closeDrawers(); }
+["libList","exList"].forEach(id=>$(id).addEventListener("click",e=>{const li=e.target.closest("[data-v]"); if(li) pickSong(li.dataset.v);}));
+{ const _fill=fillSongs; fillSongs=function(sel){ _fill(sel); renderSongLists(); }; }
+{ const _ls=loadSong; loadSong=function(o){ _ls(o); if(o&&o.xml) renderSongLists(); }; }
+function updateView(){ const abc=!!st.show.letters; document.body.classList.toggle("abc",abc);
+  document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.view==="abc")===abc)));
+  document.querySelectorAll("[data-mix]").forEach(b=>{b.textContent=st.mix[b.dataset.mix]?"an":"aus";}); }
+{ const _sync=syncUI; syncUI=function(){ _sync(); updateView(); }; }
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>{ st.show.letters=b.dataset.view==="abc"; updateView(); render(); save(); }));
+$("xmlFile").addEventListener("change",()=>closeDrawers());
+$("apply").addEventListener("click",()=>{ if(!isWide()) closeDrawers(); });
+showTab(TAB);
+function moveHome(){ const a=document.querySelector('a[title="Zur Musik-Werkstatt"]'); if(!a||a.className==="homelink") return;
+  a.removeAttribute("style"); a.className="homelink"; const h=$("songPanel").querySelector(".dhead"); h.insertBefore(a,h.querySelector(".xbtn")); }
+if(document.readyState==="complete") setTimeout(moveHome,0); else addEventListener("load",moveHome);
+
 /* ---------- Start ---------- */
 if(!load()){const p=PRESETS["ii–V–I in C"]; st.title="ii–V–I in C"; st.tempo=p.tempo; st.chords=p.chords; st.melody=p.melody; }
 fillSongs();
-syncUI(); applyInput(true);
+syncUI(); applyInput(true); renderSongLists();
 { const want=new URLSearchParams(location.search).get("lied");
-  if(want){ $("gitBox").open=true; openGit(want).then(()=>gitList(false)); }
+  if(want){ openGit(want).then(()=>gitList(false)); }
   else if(gitCfg().owner) gitList(false); }
 })();
 </script>
