@@ -43,7 +43,6 @@ button{cursor:pointer}
 .piece{min-width:0;flex:1 1 320px}
 .piece h1{font-family:var(--f-display);font-weight:700;font-size:clamp(1.5rem,3.6vw,2.1rem);line-height:1.1;margin:0;text-wrap:balance}
 .meta{margin:4px 0 0;color:var(--mute);font-size:.92rem}
-.open{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .hint{font-size:.8rem;color:var(--mute)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:.92rem;white-space:nowrap}
 .btn:hover{border-color:var(--mute)}
@@ -148,11 +147,59 @@ select{min-height:36px;border:1px solid var(--line);border-radius:8px;background
 .help p,.help li{margin:.4em 0}
 .help ol{padding-left:1.2em}
 
+
+/* ---------- Neues Layout wie Begleitprobe: Handy = Fenster von unten, Laptop = drei Spalten ---------- */
+.app{max-width:1100px;padding-block:8px 40px;gap:0;display:block}
+.main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.transport{flex-direction:column;align-items:stretch;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);margin-top:4px}
+.transport .r1,.transport .r2{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.songbtn{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:5px 10px;cursor:pointer}
+.sb-t{min-width:0;display:flex;flex-direction:column}
+.sb-t small{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-t b{font:700 1.25rem/1.15 var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:19px;cursor:pointer;flex:none}
+.r2 .play{width:48px;height:48px}
+.r2 .tempo{flex:1 1 150px}
+.r2 .tempo label{display:none}
+.r2 .readout{min-width:7.5rem}
+.stagecap{margin:0}
+.drawer{position:fixed;z-index:30;background:var(--panel);overflow-y:auto;overscroll-behavior:contain;padding:8px 14px calc(16px + env(safe-area-inset-bottom,0px));
+  left:0;right:0;bottom:0;max-height:88vh;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.28);transform:translateY(105%);transition:transform .22s ease;visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:2px auto 8px}
+.dhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}.dhead h2{margin-right:auto}
+.xbtn{appearance:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;width:36px;height:36px;cursor:pointer}
+.homelink{font-weight:600;font-size:.88rem;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.scrim{position:fixed;inset:0;z-index:25;background:rgba(10,15,20,.45)}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabb{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 13px;font-weight:600;font-size:.9rem;cursor:pointer}
+.tabb[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tabpane{display:none}.tabpane.on{display:block}
+.dbtns{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:14px 0 10px}
+.drawer .help{margin-top:6px}
+.drawer .options{grid-template-columns:1fr}
+.drawer fieldset{background:var(--paper)}
+@media (min-width:760px){
+  .drawer{top:0;bottom:0;max-height:none;width:min(420px,92vw);border-radius:0}
+  .drawer.left{left:0;right:auto;transform:translateX(-105%);box-shadow:8px 0 30px rgba(0,0,0,.22)}
+  .drawer.right{right:0;left:auto;transform:translateX(105%);box-shadow:-8px 0 30px rgba(0,0,0,.22)}
+  .drawer.open{transform:none}
+  .grab{display:none}
+  .transport{flex-direction:row;flex-wrap:wrap;align-items:center}
+  .transport .r1{flex:1 1 280px}.transport .r2{flex:2 1 420px}
+}
+@media (min-width:1200px){
+  .app{display:grid;grid-template-columns:320px minmax(0,1fr) 300px;gap:16px;max-width:1720px}
+  .drawer,.drawer.left,.drawer.right{position:sticky;top:8px;height:calc(100vh - 16px);width:auto;transform:none;visibility:visible;
+    border:1px solid var(--line);border-radius:var(--r);box-shadow:none;transition:none;margin-top:4px}
+  .xbtn,.scrim{display:none!important}
+  .songbtn{cursor:default}.caret,#setBtn{display:none}
+}
+
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(560px,calc(100% - 32px));background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-size:.92rem;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:20}
 .dropping .stage{outline:3px dashed var(--accent);outline-offset:4px}
 
 @media (max-width:720px){
-  .open{align-items:flex-start}
   .transport{gap:8px 12px}
   .tempo label{display:none}
   .tempo{flex-basis:200px}
@@ -166,20 +213,66 @@ select{min-height:36px;border:1px solid var(--line);border-radius:8px;background
 </style>
 
 <div class="app" id="app">
-  <header class="masthead">
-    <div class="piece">
-      <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v8a4 4 0 0 0 8 0V3M12 15v6"/></svg>Stimmprobe</div>
-      <h1 id="pTitle">–</h1>
-      <p class="meta" id="pMeta"></p>
+<aside class="drawer left" id="songPanel" aria-label="Lieder">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="dhead"><h2>Lieder</h2><button class="xbtn" data-close aria-label="Schließen">✕</button></div>
+  <div class="tabs" role="tablist">
+    <button class="tabb" data-tab="git" role="tab">Sammlung</button>
+    <button class="tabb" data-tab="lib" role="tab">Bibliothek</button>
+  </div>
+  <div class="tabpane" data-pane="git">
+    <div class="gittools">
+      <input type="search" id="gitFilter" placeholder="Lied suchen …" aria-label="Lied suchen" hidden>
+      <button class="btn sm" id="gitReload" title="Liste neu von GitHub laden">Neu laden</button>
+      <span class="hint" id="gitSrc"></span>
     </div>
-    <div class="open">
-      <label class="btn primary" for="file">Noten öffnen</label>
-      <input type="file" id="file" hidden>
-      <span class="hint">MIDI oder MusicXML, auch per Ziehen auf die Seite</span>
+    <ul id="gitList"><li class="gitmsg">Noch keine Sammlung verbunden.</li></ul>
+    <details class="gitcfg" id="gitCfg">
+      <summary>GitHub-Verbindung einstellen</summary>
+      <div class="row">
+        <label>Repository (Besitzer/Name)<input id="gitRepo" placeholder="christianfrauenlob/stimmprobe" autocomplete="off" spellcheck="false"></label>
+        <label>Ordner<input id="gitDir" placeholder="Liedersammlung" autocomplete="off" spellcheck="false"></label>
+        <label>Branch (leer = Standard)<input id="gitBranch" placeholder="main" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <div class="row"><button class="btn sm primary" id="gitSave">Übernehmen und laden</button></div>
+      <p class="hint">Liegt diese Seite selbst auf GitHub Pages, erkennt sie ihr Repository von allein. Das Repository muss öffentlich sein.</p>
+    </details>
+  </div>
+  <div class="tabpane" data-pane="lib">
+    <p class="hint" style="margin:0 0 6px">Selbst geöffnete Dateien, gespeichert in diesem Browser.</p>
+    <ul id="libList"></ul>
+  </div>
+  <div class="dbtns">
+    <label class="btn primary" for="file">📂 Noten öffnen</label>
+    <input type="file" id="file" hidden>
+    <span class="hint">MIDI oder MusicXML, auch per Ziehen auf die Seite</span>
+  </div>
+  <details class="help">
+    <summary>Noten aus einer PDF, Hinweise und Grenzen</summary>
+    <div>
+      <p>Die Seite liest <b>MIDI</b> (.mid) und <b>MusicXML</b> (.musicxml, .xml, .mxl). Eine PDF enthält nur das Notenbild. Die Noten daraus automatisch zu erkennen gelingt im Browser nicht zuverlässig, deshalb liest die Seite keine PDFs.</p>
+      <ol>
+        <li><b>PDF an Claude geben:</b> Claude schreibt den Satz als MusicXML ab, die Datei öffnest du hier. Gut machbar bei Chorsätzen von ein bis zwei Seiten. Das Ergebnis vor der Probe einmal mit den Noten vergleichen.</li>
+        <li><b>Notenerkennung:</b> Programme wie Audiveris oder die App PlayScore 2 wandeln PDFs in MusicXML um. Fehler in der Erkennung kommen vor.</li>
+        <li><b>Fertige Dateien:</b> Die Choral Public Domain Library (cpdl.org) bietet viele gemeinfreie Chorsätze mit MIDI oder MusicXML. Aus MuseScore, Sibelius, Finale oder Dorico lässt sich MusicXML exportieren.</li>
+      </ol>
+      <p><b>Liedersammlung auf GitHub:</b> Alle MIDI- und MusicXML-Dateien im Ordner „Liedersammlung“ des Repositorys erscheinen in der Liste, Unterordner als Gruppen. Unterstriche im Dateinamen werden als Leerzeichen angezeigt. Neue Dateien hochladen, dann „Neu laden“. Mit „Link“ kopierst du einen Direktlink, der das Lied gleich öffnet.</p>
+      <p><b>Akkorde:</b> Enthält eine MusicXML-Datei Akkordsymbole, zeigt die Seite sie über der Notenrolle und groß in der Wiedergabeleiste. Beim Transponieren wandern sie mit. Stimmen namens E-Bass, Kontrabass, Gitarre oder Klavier klingen gezupft.</p>
+      <p><b>Wiederholungen:</b> Wiederholungszeichen und 1./2. Klammern werden ausgespielt. Wiederholte Takte tragen ihre ursprüngliche Taktnummer. Tippst du eine solche Nummer bei „Takt … bis …“ ein, gilt das erste Vorkommen. Mit „Anfang hier“, „Ende hier“ oder Markieren im Notenbild erwischst du auch den zweiten Durchgang. Da capo, Dal segno und Coda werden nicht berücksichtigt.</p>
+      <p><b>Grenzen:</b> Dynamik und Fermaten klingen nicht mit. Stehen zwei Stimmen als Akkorde in einer Notenzeile (z.&nbsp;B. Sopran und Alt), trennt die Seite sie in obere und untere Stimme.</p>
+      <p><b>Kein Ton am iPhone?</b> Dann den Stummschalter an der Seite prüfen und die Lautstärke erhöhen.</p>
     </div>
-  </header>
+  </details>
 
+</aside>
+
+<div class="main">
   <section class="transport" aria-label="Wiedergabe">
+    <div class="r1">
+      <button class="songbtn" id="songBtn" aria-controls="songPanel"><span class="sb-t"><small id="pMeta"></small><b id="pTitle">–</b></span><span class="caret" aria-hidden="true">▾</span></button>
+      <button class="ib" id="setBtn" aria-controls="setPanel" title="Einstellungen">⚙</button>
+    </div>
+    <div class="r2">
     <button class="icon" id="btnHome" aria-label="Zum Anfang" title="Zum Anfang"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
     <button class="play" id="btnPlay" aria-label="Abspielen"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M7 4.5v15l13-7.5z"/></svg></button>
     <div class="readout"><div class="big" id="rBar">Takt 1</div><div class="small" id="rTime">0:00 / 0:00</div></div>
@@ -190,6 +283,7 @@ select{min-height:36px;border:1px solid var(--line);border-radius:8px;background
       <output id="tempoOut" for="tempo">100 %</output>
     </div>
     <button class="btn" id="btnTones" title="Spielt den ersten Ton jeder hörbaren Stimme ab der aktuellen Stelle, dann den Akkord">Anfangstöne</button>
+    </div>
   </section>
 
   <section class="stage" id="stage" aria-label="Notenrolle">
@@ -204,14 +298,18 @@ select{min-height:36px;border:1px solid var(--line);border-radius:8px;background
     <button class="btn sm" id="setB" title="Aktuellen Takt als Ende der Schleife (Taste B)">Ende hier</button></span>
     <input type="checkbox" id="loopOn" hidden>
   </section>
-  <p class="stagecap">Tippen springt an die Stelle, Ziehen verschiebt die Ansicht. Für eine Schleife im Notenbild: am Rechner mit gedrückter Umschalttaste ziehen, am Handy lange antippen und dann ziehen. Tasten: Leertaste startet und hält an, L schaltet die Schleife, A und B setzen Anfang und Ende.</p>
 
   <section aria-label="Stimmen">
     <div class="sechead"><h2>Stimmen</h2><button class="link" id="btnAll">Alle einblenden</button></div>
     <ul id="voiceList"></ul>
   </section>
+  <p class="stagecap">Tippen springt an die Stelle, Ziehen verschiebt die Ansicht. Schleife im Notenbild: am Rechner mit Umschalttaste ziehen, am Handy lange antippen und ziehen. Tasten: Leertaste, L, A, B.</p>
+</div>
 
-  <section class="options" aria-label="Einstellungen">
+<aside class="drawer right" id="setPanel" aria-label="Einstellungen">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="dhead"><h2>Einstellungen</h2><button class="xbtn" data-close aria-label="Schließen">✕</button></div>
+  <div class="options">
     <fieldset>
       <legend>Klang</legend>
       <div class="seg" role="radiogroup" aria-label="Klang">
@@ -237,50 +335,10 @@ select{min-height:36px;border:1px solid var(--line);border-radius:8px;background
       <legend>Text</legend>
       <label for="verse">Strophe</label><select id="verse"></select>
     </fieldset>
-  </section>
-
-  <section aria-label="Liedersammlung" id="gitSec">
-    <div class="sechead"><h2>Liedersammlung</h2><span class="hint" id="gitSrc"></span></div>
-    <div class="gittools">
-      <input type="search" id="gitFilter" placeholder="Lied suchen …" aria-label="Lied suchen" hidden>
-      <button class="btn sm" id="gitReload" title="Liste neu von GitHub laden">Neu laden</button>
-    </div>
-    <ul id="gitList"><li class="gitmsg">Noch keine Sammlung verbunden.</li></ul>
-    <details class="gitcfg" id="gitCfg">
-      <summary>GitHub-Verbindung einstellen</summary>
-      <div class="row">
-        <label>Repository (Besitzer/Name)<input id="gitRepo" placeholder="christianfrauenlob/stimmprobe" autocomplete="off" spellcheck="false"></label>
-        <label>Ordner<input id="gitDir" placeholder="Liedersammlung" autocomplete="off" spellcheck="false"></label>
-        <label>Branch (leer = Standard)<input id="gitBranch" placeholder="main" autocomplete="off" spellcheck="false"></label>
-      </div>
-      <div class="row"><button class="btn sm primary" id="gitSave">Übernehmen und laden</button></div>
-      <p class="hint">Liegt diese Seite selbst auf GitHub Pages, erkennt sie ihr Repository von allein. Das Repository muss öffentlich sein.</p>
-    </details>
-  </section>
-
-  <section aria-label="Bibliothek">
-    <div class="sechead"><h2>Bibliothek</h2><span class="hint">bleibt in diesem Browser gespeichert</span></div>
-    <ul id="libList"></ul>
-  </section>
-
-  <details class="help">
-    <summary>Noten aus einer PDF, Hinweise und Grenzen</summary>
-    <div>
-      <p>Die Seite liest <b>MIDI</b> (.mid) und <b>MusicXML</b> (.musicxml, .xml, .mxl). Eine PDF enthält nur das Notenbild. Die Noten daraus automatisch zu erkennen gelingt im Browser nicht zuverlässig, deshalb liest die Seite keine PDFs.</p>
-      <ol>
-        <li><b>PDF an Claude geben:</b> Claude schreibt den Satz als MusicXML ab, die Datei öffnest du hier. Gut machbar bei Chorsätzen von ein bis zwei Seiten. Das Ergebnis vor der Probe einmal mit den Noten vergleichen.</li>
-        <li><b>Notenerkennung:</b> Programme wie Audiveris oder die App PlayScore 2 wandeln PDFs in MusicXML um. Fehler in der Erkennung kommen vor.</li>
-        <li><b>Fertige Dateien:</b> Die Choral Public Domain Library (cpdl.org) bietet viele gemeinfreie Chorsätze mit MIDI oder MusicXML. Aus MuseScore, Sibelius, Finale oder Dorico lässt sich MusicXML exportieren.</li>
-      </ol>
-      <p><b>Liedersammlung auf GitHub:</b> Alle MIDI- und MusicXML-Dateien im Ordner „Liedersammlung“ des Repositorys erscheinen in der Liste, Unterordner als Gruppen. Unterstriche im Dateinamen werden als Leerzeichen angezeigt. Neue Dateien hochladen, dann „Neu laden“. Mit „Link“ kopierst du einen Direktlink, der das Lied gleich öffnet.</p>
-      <p><b>Akkorde:</b> Enthält eine MusicXML-Datei Akkordsymbole, zeigt die Seite sie über der Notenrolle und groß in der Wiedergabeleiste. Beim Transponieren wandern sie mit. Stimmen namens E-Bass, Kontrabass, Gitarre oder Klavier klingen gezupft.</p>
-      <p><b>Wiederholungen:</b> Wiederholungszeichen und 1./2. Klammern werden ausgespielt. Wiederholte Takte tragen ihre ursprüngliche Taktnummer. Tippst du eine solche Nummer bei „Takt … bis …“ ein, gilt das erste Vorkommen. Mit „Anfang hier“, „Ende hier“ oder Markieren im Notenbild erwischst du auch den zweiten Durchgang. Da capo, Dal segno und Coda werden nicht berücksichtigt.</p>
-      <p><b>Grenzen:</b> Dynamik und Fermaten klingen nicht mit. Stehen zwei Stimmen als Akkorde in einer Notenzeile (z.&nbsp;B. Sopran und Alt), trennt die Seite sie in obere und untere Stimme.</p>
-      <p><b>Kein Ton am iPhone?</b> Dann den Stummschalter an der Seite prüfen und die Lautstärke erhöhen.</p>
-    </div>
-  </details>
-
-  <div id="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 </div>
 
 <script>
@@ -1475,6 +1533,27 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && pl
 new ResizeObserver(() => { sizeCanvas(); kick(); }).observe(cv);
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); kick(); });
 new MutationObserver(() => { readColors(); kick(); }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+
+
+/* ---------- Bedienung: Fenster und Reiter ---------- */
+const isWide=()=>matchMedia('(min-width:1200px)').matches;
+function closeDrawers(){ document.querySelectorAll('.drawer.open').forEach(d=>d.classList.remove('open')); $('#scrim').hidden=true; }
+function openDrawer(id){ if(isWide()) return; closeDrawers(); $(id).classList.add('open'); $('#scrim').hidden=false; }
+$('#songBtn').addEventListener('click',()=>openDrawer('#songPanel'));
+$('#setBtn').addEventListener('click',()=>openDrawer('#setPanel'));
+$('#scrim').addEventListener('click',closeDrawers);
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeDrawers));
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeDrawers(); });
+let TAB=store.get('stimmprobe.tab',null)||(gitCfg().owner?'git':'lib');
+function showTab(t){ TAB=t; store.set('stimmprobe.tab',t);
+  document.querySelectorAll('.tabb').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
+  document.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('on',p.dataset.pane===t)); }
+document.querySelectorAll('.tabb').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+showTab(TAB);
+{ const _sp=setPiece; setPiece=function(raw,opts){ _sp(raw,opts); closeDrawers(); }; }
+function moveHome(){ const a=document.querySelector('a[title="Zur Musik-Werkstatt"]'); if(!a||a.className==='homelink') return;
+  a.removeAttribute('style'); a.className='homelink'; const h=$('#songPanel .dhead'); h.insertBefore(a,h.querySelector('.xbtn')); }
+if(document.readyState==='complete') setTimeout(moveHome,0); else addEventListener('load',moveHome);
 
 /* ---------- Start ---------- */
 readColors(); sizeCanvas();
