@@ -140,6 +140,9 @@ input.num{width:4.2em;text-align:center;padding:5px 4px;font:500 14px var(--f-mo
 #score svg{scroll-margin-top:calc(var(--barh,150px) + env(safe-area-inset-top,0px) + 10px);scroll-margin-bottom:20px}
 .trip{font:italic 600 11px var(--f-body);fill:var(--ink);text-anchor:middle}
 .tabl{stroke:var(--muted);stroke-width:1}
+.bl8{font:600 14px var(--f-body);fill:var(--ink);text-anchor:middle}
+.bl8lab{font:700 10px var(--f-body);fill:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+g.bn.now .bl8{fill:var(--hot)}
 .tabn{font:600 12px var(--f-mono);fill:var(--ink);stroke:var(--surface);stroke-width:4px;paint-order:stroke;text-anchor:middle}
 .tablab{font:700 10px var(--f-mono);fill:var(--muted);letter-spacing:.05em}
 g.bn.now .tabn{fill:var(--hot)}
@@ -276,6 +279,7 @@ g.bn.now .tabn{fill:var(--hot)}
         <button class="chip" data-show="names" aria-pressed="true">Notennamen</button>
         <button class="chip" data-show="funcs" aria-pressed="true">Funktionen</button>
         <button class="chip" data-show="tab" aria-pressed="true">Tabulatur</button>
+        <button class="chip" data-show="letters" aria-pressed="false" title="Statt Bass-System und Tabulatur nur die Namen der Basstöne unter der Melodie">Bass als Buchstaben</button>
       </div>
     </div>
     <div class="tools">
@@ -620,7 +624,7 @@ const st={title:"ii–V–I in C",tempo:120,chords:"",melody:"",bassText:null,st
   ap:{cu:true,co:true,dia:true,dom:true},show:{names:true,funcs:true},
   mix:{bass:true,piano:true,drums:true,mel:true},swing:true,countIn:true,loop:true,
   transpose:0,piano:"auto",vol:{bass:1,piano:0.8,drums:0.75,mel:0.9},range:{on:false,a:1,b:4}};
-const DEF_SHOW={names:true,funcs:true,tab:true,follow:true}; st.show={...DEF_SHOW};
+const DEF_SHOW={names:true,funcs:true,tab:true,follow:true,letters:false}; st.show={...DEF_SHOW};
 let chart={bars:[]}, slots=[], mel=[];
 const KEY="begleitprobe.v1";
 function save(){try{localStorage.setItem(KEY,JSON.stringify({...st,bassText:serializeBass()}));}catch(e){}}
@@ -874,7 +878,7 @@ function bassClef(x,fy){
 let PRINT=null;
 function render(){
   const W=PRINT?PRINT.W:Math.max(320,Math.floor(scoreEl.clientWidth||600));
-  const per=W<560?2:4, nb=chart.bars.length, hasMel=!PRINT&&mel.length>0; if(per!==rowsPer) lastRow=-1; rowsPer=per;
+  const per=W<560?2:4, nb=chart.bars.length, hasMel=mel.length>0; if(per!==rowsPer) lastRow=-1; rowsPer=per;
   bassEls=[]; allBass=[];
   slots.forEach(sl=>sl.notes.forEach(n=>allBass.push(n)));
   allBass.sort((a,b)=>a.beat-b.beat);
@@ -895,13 +899,14 @@ function render(){
     const bsTop=hasMel?142:58; const bs={top:bsTop,bottom:bsTop+36,bp:18};
     let y2=bs.bottom+(showN?30:14); const nameY=bs.bottom+30, funcY=bs.bottom+(showN?46:30);
     const showT=(PRINT||st.show.tab)&&allBass.length>0, tabTop=(showF?funcY:y2)+18;
-    const H=showT?tabTop+27+12:(showF?funcY:y2)+12;
+    const LM=!!(PRINT||st.show.letters), letY=hasMel?tr.bottom+36:46;
+    const H=LM?letY+24:showT?tabTop+27+12:(showF?funcY:y2)+12;
     const secs=(chart.sections||[]).filter(x=>x.start>=b0&&x.start<b1), OFF=secs.length?24:0;
     let s=`<svg viewBox="0 0 ${W} ${H+OFF}" width="${W}" height="${H+OFF}" role="img" aria-label="Takte ${b0+1} bis ${b1}">`;
     secs.forEach(sc=>{const x=sc.start===b0?8:bxs[sc.start-b0]+2, w=sc.name.length*7.2+14;
       s+=`<rect class="secbox" x="${x}" y="3" width="${w}" height="18" rx="3"/><text class="sectxt" x="${x+7}" y="16">${sc.name.replace(/[&<>]/g,"")}</text>`;});
     s+=`<g transform="translate(0 ${OFF})">`;
-    const staves=hasMel?[tr,bs]:[bs];
+    const staves=LM?(hasMel?[tr]:[]):hasMel?[tr,bs]:[bs];
     for(const sf of staves){
       for(let k=0;k<5;k++){const y=sf.top+k*9; s+=`<line class="st" x1="8" x2="${end}" y1="${y}" y2="${y}"/>`;}
       s+=`<line class="bl" x1="8" x2="8" y1="${sf.top}" y2="${sf.bottom}"/>`;
@@ -911,8 +916,10 @@ function render(){
       for(let b=b0;b<b1;b++){ if(!tsAt(b)) continue; const tx=b===0?42:bxs[b-b0]+10;
         s+=`<text class="ts" x="${tx}" y="${sf.top+16}" text-anchor="middle">${chart.lens[b]}</text><text class="ts" x="${tx}" y="${sf.top+34}" text-anchor="middle">4</text>`;}
     }
-    s+=bassClef(13,bs.top+9);
-    if(showT){ for(let k=0;k<4;k++){const y=tabTop+k*9; s+=`<line class="tabl" x1="8" x2="${end}" y1="${y}" y2="${y}"/>`;}
+    if(!LM) s+=bassClef(13,bs.top+9);
+    if(LM){ if(r===0) s+=`<text class="bl8lab" x="10" y="${letY}">Bass</text>`;
+      if(!hasMel) for(let j=0;j<=b1-b0;j++) s+=`<line class="bl" x1="${j?bxs[j]:8}" x2="${j?bxs[j]:8}" y1="${letY-22}" y2="${letY+6}"/>`; }
+    if(showT&&!LM){ for(let k=0;k<4;k++){const y=tabTop+k*9; s+=`<line class="tabl" x1="8" x2="${end}" y1="${y}" y2="${y}"/>`;}
       s+=`<line class="bl" x1="8" x2="8" y1="${tabTop}" y2="${tabTop+27}"/>`;
       for(let j=1;j<=b1-b0;j++) s+=`<line class="bl" x1="${bxs[j]}" x2="${bxs[j]}" y1="${tabTop}" y2="${tabTop+27}"/>`;
       if(r===0) s+=`<text class="tablab" x="14" y="${tabTop+7}">T</text><text class="tablab" x="14" y="${tabTop+16}">A</text><text class="tablab" x="14" y="${tabTop+25}">B</text>`; }
@@ -922,7 +929,7 @@ function render(){
     for(let b=b0;b<b1;b++){
       const j=b-b0;
       const S0=chart.starts[b], S1=S0+chart.lens[b];
-      s+=`<rect class="hit" data-bar="${b}" x="${bxs[j]+2}" y="${bs.top-26}" width="${bxs[j+1]-bxs[j]-4}" height="${H-bs.top+24}"><title>Takt ${b+1} neu würfeln</title></rect>`;
+      s+=`<rect class="hit" data-bar="${b}" x="${bxs[j]+2}" y="${LM?4:bs.top-26}" width="${bxs[j+1]-bxs[j]-4}" height="${LM?H-4:H-bs.top+24}"><title>Takt ${b+1} neu würfeln</title></rect>`;
       chart.bars[b].forEach((sl,k)=>{ const pv=k>0?chart.bars[b][k-1]:(b>0?chart.bars[b-1][chart.bars[b-1].length-1]:null);
         if(pv&&pv.sym===sl.sym&&(pv.off%1)&&!(k===0&&b===b0)) return;
         s+=`<text class="chord${sl.chord||sl.nc?"":" err"}" x="${bx(j,sl.off)-5}" y="20">${pretty(sl.sym)}</text>`; });
@@ -938,6 +945,7 @@ function render(){
       allBass.forEach((n,i)=>{
         if(n.beat<S0-1e-6||n.beat>=S1-1e-6) return;
         const x=bx(j,n.beat-S0), pos=(n.oct+1)*7+n.l, key=n.l+"_"+n.oct, show=(accSt[key]??0)!==n.acc; accSt[key]=n.acc;
+        if(LM){ if(!n.tied){const nm=gname(n.l,n.acc); s+=`<g class="bn ${n.kind}" data-i="${i}"><text class="bl8" x="${x}" y="${letY}">${nm[0].toUpperCase()+nm.slice(1)}</text></g>`;} else s+=`<g class="bn" data-i="${i}"></g>`; return; }
         let g=`<g class="bn ${n.kind}" data-i="${i}"><rect class="hl" x="${x-13}" y="${bs.top-22}" width="26" height="${H-bs.top+18}" rx="5"/>`;
         g+=noteSvg(bs,x,pos,n.dur,show,n.acc);
         if(n.tied){const yy=staffY(bs,pos), up=pos<bs.bp+4, dy=up?6:-6, x0=lastBX??(left-4);
@@ -1063,7 +1071,7 @@ $("printBtn").addEventListener("click",()=>{
   const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
   $("printBox").innerHTML=`<h1>${esc(st.title||"Ohne Titel")}</h1>`+
     `<p class="pmeta">E-Bass · ${esc(styleName)} · Tempo ${st.tempo} · ${chart.bars.length} Takte, ${esc(meterText())}`+(st.transpose?` · transponiert ${st.transpose>0?"+":"−"}${Math.abs(st.transpose)} Halbtöne`:"")+`</p>`+
-    svgs+`<p class="pfoot">Bass klingt eine Oktave tiefer als notiert. Tabulatur: Saiten G – D – A – E von oben nach unten. Erstellt mit der Begleitprobe am ${new Date().toLocaleDateString("de-DE")}.</p>`;
+    svgs+`<p class="pfoot">Unter der Melodie stehen die Basstöne als Buchstaben (deutsche Namen: H = B♮, B = B♭), jeweils dort, wo sie angeschlagen werden. Lage und Oktave nach Wahl. Erstellt mit der Begleitprobe am ${new Date().toLocaleDateString("de-DE")}.</p>`;
   setTimeout(()=>window.print(),60);
 });
 $("style").addEventListener("change",e=>{reanchor();st.style=e.target.value;st.swing=SWING_DEF[st.style];syncUI();generate();afterBassChange();});
